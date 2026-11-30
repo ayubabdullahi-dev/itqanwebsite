@@ -61,7 +61,7 @@ export default function SiteFooter() {
                 aria-hidden="true"
                 className="mt-0.5 size-4 shrink-0 text-primary"
               />
-              HQ Shangaani, Mogadishu, Somalia
+              HQ, Reef Tower, Shangaani, Mogadishu, Somalia
             </li>
             <li>
               <Link
