@@ -145,6 +145,7 @@ export function ContactBar() {
           >
             <Button
               render={<Link href={CTA.href} />}
+              nativeButton={false}
               size="sm"
               variant="secondary"
               className="h-8 bg-white font-semibold text-[#651416] hover:bg-white/90"

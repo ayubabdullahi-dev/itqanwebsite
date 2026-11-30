@@ -77,21 +77,17 @@ export default function SiteFooter() {
 
       <div className="border-t border-slate-100">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-5 text-xs text-slate-500 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
-          <p>© {new Date().getFullYear()} Itqaan. All rights reserved.</p>
-          <nav aria-label="Legal">
+          <p>© 2026 Itqaan. All rights reserved.</p>
+          <div>
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
               <li>
-                <Link className="transition hover:text-primary" href="/privacy">
-                  Privacy Policy
-                </Link>
+                <span>Privacy Policy</span>
               </li>
               <li>
-                <Link className="transition hover:text-primary" href="/terms">
-                  Terms &amp; Conditions
-                </Link>
+                <span>Terms &amp; Conditions</span>
               </li>
             </ul>
-          </nav>
+          </div>
         </div>
       </div>
     </footer>
@@ -113,10 +109,7 @@ function FooterLinkGroup({
       <ul className="mt-4 space-y-3 text-sm text-slate-600">
         {links.map(({ label, href }) => (
           <li key={label}>
-            <Link
-              className="transition hover:text-primary"
-              href={href}
-            >
+            <Link className="transition hover:text-primary" href={href}>
               {label}
             </Link>
           </li>

@@ -1,5 +1,6 @@
 import ContactForm from "@/components/contact/ContactForm";
 import ContactIntro from "@/components/contact/ContactIntro";
+import ContactMap from "@/components/contact/ContactMap";
 import ContactMethods from "@/components/contact/ContactMethods";
 import StartToday from "@/components/contact/StartToday";
 
@@ -14,6 +15,7 @@ export default function ContactPage() {
         <ContactIntro />
         <ContactMethods />
         <ContactForm />
+        <ContactMap />
       </div>
       <StartToday />
     </main>
