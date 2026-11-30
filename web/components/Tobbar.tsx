@@ -16,7 +16,7 @@ const CONTACT = {
   address: { label: "HQ, Reef Tower, Shangaani, Mogadishu - Somalia", href: "#" },
 };
 
-const LINKS = [
+const LINKS: { label: string; href: string }[] = [
   // { label: "News", href: "/news" },
   // { label: "Career", href: "/career" },
 ];
