@@ -13,10 +13,10 @@ import { cn } from "@/lib/utils";
 const CONTACT = {
   phone: { label: "+252 61 xxxxx", href: "tel:+25261xxxxx" },
   email: { label: "info@itqaanict.com", href: "mailto:info@itqaanict.com" },
-  address: { label: "HQ shangaani, Mogadishu - Somalia", href: "#" },
+  address: { label: "HQ, Reef Tower, Shangaani, Mogadishu - Somalia", href: "#" },
 };
 
-const LINKS = [
+const LINKS: { label: string; href: string }[] = [
   // { label: "News", href: "/news" },
   // { label: "Career", href: "/career" },
 ];

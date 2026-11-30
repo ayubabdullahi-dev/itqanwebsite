@@ -1,6 +1,6 @@
 import { ExternalLink, MapPin } from "lucide-react";
 
-const mapSearch = "Shangaani, Mogadishu, Somalia";
+const mapSearch = "Reef Tower, Shangaani, Mogadishu, Somalia";
 const mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(mapSearch)}&output=embed`;
 const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapSearch)}`;
 
@@ -19,13 +19,13 @@ export default function ContactMap() {
         </h2>
         <p className="mt-2 inline-flex items-center gap-2 text-sm text-slate-600">
           <MapPin aria-hidden="true" className="size-4 text-primary" />
-          HQ Shangaani, Mogadishu, Somalia
+          HQ, Reef Tower, Shangaani, Mogadishu, Somalia
         </p>
       </div>
 
       <div className="overflow-hidden rounded-3xl border border-slate-100 bg-white p-2 shadow-[0_18px_60px_rgba(27,39,71,0.09)]">
         <iframe
-          title="Google Map showing Shangaani, Mogadishu"
+          title="Google Map showing Reef Tower, Shangaani, Mogadishu"
           src={mapEmbedUrl}
           className="h-[320px] w-full rounded-2xl sm:h-[400px]"
           loading="lazy"

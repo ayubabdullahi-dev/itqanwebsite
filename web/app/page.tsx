@@ -1,9 +1,10 @@
-export default function Home() {
+import Hero from "@/components/Hero";
 
-    return (
-        <div>
-            <h1>home page</h1>
-            <p>Welcome to our website! We are dedicated to providing the best service possible.</p>
-        </div>
-    );
+export default function Home() {
+  return (
+    <main>
+      <Hero />
+      {/* Additional homepage sections go here. */}
+    </main>
+  );
 }

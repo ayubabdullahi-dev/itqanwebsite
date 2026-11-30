@@ -3,7 +3,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 const contactMethods = [
   {
     title: "Our address",
-    detail: "HQ Shangaani, Mogadishu, Somalia",
+    detail: "HQ, Reef Tower, Shangaani, Mogadishu, Somalia",
     href: null,
     Icon: MapPin,
   },
