@@ -1,7 +1,103 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+/** Scroll distance (px) before the bar is allowed to contract. */
+const CONTRACT_AFTER = 120;
+/** Minimum scroll movement (px) in one direction before the bar reacts. */
+const SCROLL_TOLERANCE = 8;
+
+/**
+ * Contracts the navbar into a floating pill while scrolling down and
+ * expands it back to a full-width bar when scrolling up (or near the top).
+ */
+function useContractingNav(
+  barRef: React.RefObject<HTMLDivElement | null>,
+  navRef: React.RefObject<HTMLElement | null>
+) {
+  useEffect(() => {
+    const bar = barRef.current;
+    const nav = navRef.current;
+    if (!bar || !nav) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      {
+        desktop: "(min-width: 1024px)",
+        tablet: "(min-width: 640px) and (max-width: 1023.98px)",
+        mobile: "(max-width: 639.98px)",
+        reduce: "(prefers-reduced-motion: reduce)",
+      },
+      (context) => {
+        const { desktop, tablet, reduce } = context.conditions as Record<
+          string,
+          boolean
+        >;
+        const width = desktop ? "78%" : tablet ? "92%" : "94%";
+
+        const tl = gsap
+          .timeline({
+            paused: true,
+            defaults: { duration: reduce ? 0 : 0.5, ease: "power3.out" },
+          })
+          .to(
+            bar,
+            {
+              width,
+              marginTop: 10,
+              borderRadius: desktop ? 999 : 22,
+              backgroundColor: "rgba(255,255,255,0.82)",
+              borderColor: "rgba(66,90,168,0.12)",
+              boxShadow:
+                "0 18px 40px -18px rgba(14,27,61,0.35), 0 1px 2px rgba(14,27,61,0.06)",
+            },
+            0
+          )
+          .to(nav, { height: desktop ? 64 : 60 }, 0);
+
+        // Only react once the page has moved a few pixels in one direction,
+        // so trackpad jitter can't flip the bar back and forth.
+        let lastY = window.scrollY;
+        let contracted = false;
+        const setContracted = (next: boolean) => {
+          if (next === contracted) return;
+          contracted = next;
+          if (next) tl.play();
+          else tl.reverse();
+        };
+
+        const trigger = ScrollTrigger.create({
+          start: 0,
+          end: "max",
+          onUpdate: (self) => {
+            const y = self.scroll();
+            if (y < CONTRACT_AFTER) {
+              lastY = y;
+              setContracted(false);
+              return;
+            }
+            const delta = y - lastY;
+            if (Math.abs(delta) < SCROLL_TOLERANCE) return;
+            lastY = y;
+            setContracted(delta > 0);
+          },
+        });
+
+        return () => {
+          trigger.kill();
+          tl.kill();
+        };
+      }
+    );
+
+    return () => mm.revert();
+  }, [barRef, navRef]);
+}
 
 const resourceLinks = [
   { label: "Blogs", href: "/blog" },
@@ -17,12 +113,46 @@ const navigationLinks = [
   { label: "Products", href: "/products" },
 ];
 
+/**
+ * Letter-roll hover: each letter slides up and out while a copy rolls in
+ * from below, staggered letter by letter. Screen readers get the plain text.
+ * Needs `group/roll` on the hovered element.
+ */
+function RollingLabel({ text }: { text: string }) {
+  const letter =
+    "block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/roll:-translate-y-full group-focus-visible/roll:-translate-y-full motion-reduce:transition-none";
+  return (
+    <span className="relative inline-flex overflow-hidden">
+      <span className="sr-only">{text}</span>
+      <span aria-hidden className="inline-flex">
+        {[...text].map((char, i) => {
+          const glyph = char === " " ? " " : char;
+          const delay = { transitionDelay: `${i * 22}ms` };
+          return (
+            <span key={i} className="relative inline-block">
+              <span className={letter} style={delay}>
+                {glyph}
+              </span>
+              <span className={`${letter} absolute left-0 top-full`} style={delay}>
+                {glyph}
+              </span>
+            </span>
+          );
+        })}
+      </span>
+    </span>
+  );
+}
+
 const linkStyle =
   "rounded-full px-4 py-2.5 font-sans text-sm font-medium text-[#18181B] transition hover:bg-primary/5 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 export default function Header() {
   const [isResourcesOpen, setIsResourcesOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const barRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  useContractingNav(barRef, navRef);
 
   function closeMenus() {
     setIsResourcesOpen(false);
@@ -30,8 +160,16 @@ export default function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-primary/10 bg-white/95 shadow-sm backdrop-blur">
+    // Fixed height = the expanded bar, so contracting never shifts the page
+    // (a shifting layout makes the browser nudge the scroll and the bar shakes).
+    <header className="sticky top-0 z-50 h-[78px]">
+      {/* The bar GSAP contracts into a pill; its look matches the original header. */}
+      <div
+        ref={barRef}
+        className="mx-auto w-full border border-transparent border-b-primary/10 bg-white/95 shadow-sm backdrop-blur"
+      >
       <nav
+        ref={navRef}
         aria-label="Main navigation"
         className="relative mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10"
       >
@@ -50,8 +188,12 @@ export default function Header() {
 
         <div className="hidden items-center gap-1 md:flex">
           {navigationLinks.map((link) => (
-            <Link key={link.href} href={link.href} className={linkStyle}>
-              {link.label}
+            <Link
+              key={link.href}
+              href={link.href}
+              className={`${linkStyle} group/roll`}
+            >
+              <RollingLabel text={link.label} />
             </Link>
           ))}
 
@@ -78,11 +220,11 @@ export default function Header() {
               aria-expanded={isResourcesOpen}
               aria-controls="desktop-resources-menu"
               onClick={() => setIsResourcesOpen(true)}
-              className={`${linkStyle} flex items-center gap-2 ${
+              className={`${linkStyle} group/roll flex items-center gap-2 ${
                 isResourcesOpen ? "bg-primary/5" : ""
               }`}
             >
-              Resources
+              <RollingLabel text="Resources" />
               <svg
                 aria-hidden="true"
                 className={`h-4 w-4 transition-transform ${
@@ -122,9 +264,9 @@ export default function Header() {
 
         <Link
           href="/contact"
-          className="hidden rounded-full bg-secondary px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:inline-flex"
+          className="group/roll hidden rounded-full bg-secondary px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:inline-flex"
         >
-          Contact Us
+          <RollingLabel text="Contact Us" />
         </Link>
 
         <button
@@ -231,6 +373,7 @@ export default function Header() {
           </div>
         )}
       </nav>
+      </div>
     </header>
   );
 }
