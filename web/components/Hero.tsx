@@ -1,20 +1,42 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useCallback,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { MotionConfig, motion, useReducedMotion } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ArrowRight,
   Cloud,
+  Clock,
+  CloudLightning,
+  CloudOff,
+  CloudRain,
+  CloudSnow,
+  CloudSun,
   CodeXml,
   Headset,
   Layers,
+  LoaderCircle,
   MessageCircleMore,
+  Moon,
+  RefreshCw,
+  Sun,
+  Sunrise,
   type LucideIcon,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import collaboration from "@/public/images/hero/collaboration.jpg";
+import type { HeroWeather, WeatherCondition } from "@/app/api/weather/route";
 
 /* ---------- Edit hero content here ---------- */
 const PRIMARY_CTA = { label: "Explore Our Services", href: "/services" };
@@ -22,635 +44,942 @@ const PRIMARY_CTA = { label: "Explore Our Services", href: "/services" };
 // { label: "Watch Our Profile", href: "<video url>" } and swap the icon for Play.
 const SECONDARY_CTA = { label: "Let's Talk", href: "/contact" };
 
-type Service = {
-  title: string;
-  icon: LucideIcon;
-  /** Position on the desktop stage (xl and up), in % of the stage. */
-  position: string;
-  /** Float loop offset so the cards drift out of sync. */
-  delay: number;
-};
-
-const SERVICES: Service[] = [
-  {
-    title: "Software Development",
-    icon: CodeXml,
-    position: "xl:left-[6%] xl:top-[3%]",
-    delay: 0,
-  },
-  {
-    title: "ICT Solutions",
-    icon: Layers,
-    position: "xl:left-[58%] xl:top-[1%]",
-    delay: 1.2,
-  },
-  {
-    title: "Cloud & Infrastructure",
-    icon: Cloud,
-    position: "xl:left-[1.5%] xl:top-[40%]",
-    delay: 0.6,
-  },
-  {
-    title: "Consultancy & Support",
-    icon: Headset,
-    position: "xl:left-[57%] xl:top-[39%]",
-    delay: 1.8,
-  },
+const SERVICES: { title: string; icon: LucideIcon }[] = [
+  { title: "Software Development", icon: CodeXml },
+  { title: "ICT Solutions", icon: Layers },
+  { title: "Cloud & Infrastructure", icon: Cloud },
+  { title: "Consultancy & Support", icon: Headset },
 ];
 /* -------------------------------------------- */
 
 const NAVY = "text-[#0e1b3d]";
-/** Brand lime nudged toward navy so thin line icons stay legible on white. */
-const LIME_INK = "text-[color-mix(in_oklab,var(--color-secondary),#0e1b3d_12%)]";
 
 /**
- * Entrance animation in CSS (tw-animate-css), so the hero is visible in the
- * server-rendered HTML and never waits on hydration. Disabled for users who
- * prefer reduced motion. Framer Motion only drives the ambient loops.
+ * Elements GSAP reveals on load start hidden, but this CSS safety net
+ * (tw-animate-css) fades them in by itself after 2.5s, so the content can
+ * never stay invisible if JavaScript is slow or fails. GSAP cancels it as
+ * soon as it takes over. Reduced-motion users get no hiding at all.
  */
-const ENTER =
-  "animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out fill-mode-both motion-reduce:animate-none";
+// Animation-only timing on purpose: Tailwind's `duration-*`/`delay-*` would
+// also delay CSS transitions, which holds back GSAP's inline style changes.
+const REVEAL =
+  "motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-both motion-safe:[animation-duration:500ms] motion-safe:[animation-delay:2500ms]";
+
+/** Headline, one array per visual line, split into words for the reveal. */
+const HEADLINE = [
+  ["Technology", "that", "moves"],
+  ["your", "business", "forward."],
+];
+
+/** Starting tilt of the photo; GSAP flattens it as the page scrolls. */
+const PHOTO_TILT = { rotateX: 14, scale: 0.9, yPercent: -2 };
+
+/* ---------- Atmospheres (all in ITQAAN colours) ---------- */
+type Atmosphere = "day" | "dawn" | "night";
+/** "auto" follows the visitor's real local time; the rest are manual picks. */
+type AtmosphereMode = "auto" | Atmosphere;
+const MODES: { id: AtmosphereMode; label: string; icon: LucideIcon }[] = [
+  { id: "auto", label: "Auto", icon: Clock },
+  { id: "day", label: "Day", icon: Sun },
+  { id: "dawn", label: "Dawn", icon: Sunrise },
+  { id: "night", label: "Night", icon: Moon },
+];
+const LABELS: Record<Atmosphere, string> = {
+  day: "Day",
+  dawn: "Dawn",
+  night: "Night",
+};
+
+/**
+ * Sky for the visitor's local time. Dusk reuses the dawn palette.
+ * Uses only the device clock: no location, no permission, nothing sent.
+ */
+function atmosphereAt(date: Date): Atmosphere {
+  const t = date.getHours() + date.getMinutes() / 60;
+  if (t >= 5 && t < 7.5) return "dawn";
+  if (t >= 7.5 && t < 17.5) return "day";
+  if (t >= 17.5 && t < 19) return "dawn";
+  return "night";
+}
+
+/** Re-checks the clock every minute so the sky turns while the page is open. */
+function subscribeToClock(onTick: () => void) {
+  const id = window.setInterval(onTick, 60_000);
+  return () => window.clearInterval(id);
+}
+
+function useLocalTimeAtmosphere(): Atmosphere {
+  return useSyncExternalStore(
+    subscribeToClock,
+    () => atmosphereAt(new Date()),
+    // The server can't know the visitor's time, so it renders "day"; the
+    // browser then crossfades to the real sky during the entrance animation.
+    () => "day"
+  );
+}
+
+/** Text that turns white on the vivid day sky and the dark night sky. */
+const LIGHT_TEXT =
+  "transition-colors duration-700 group-data-[tone=light]/sky:text-white group-data-[tone=light]/sky:[text-shadow:0_1px_14px_rgba(1,50,120,0.28)]";
+
+/**
+ * Star dots, placed with a fixed-seed generator so the server and the
+ * browser render identical positions (no hydration mismatch).
+ */
+const STARS = (() => {
+  let seed = 7;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  return Array.from({ length: 46 }, () => ({
+    left: `${(rand() * 100).toFixed(2)}%`,
+    top: `${(rand() * 62).toFixed(2)}%`,
+    size: rand() > 0.85 ? 3 : 2,
+  }));
+})();
+
+/**
+ * Film grain, generated by an inline SVG noise filter (no image file),
+ * the same effect as the noise PNG Fluxbase lays over its sky.
+ */
+const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
+
+/** Rain streaks and snowflakes as tiny inline SVG tiles (no image files). */
+const RAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg stroke='white' stroke-linecap='round' stroke-width='1.2'%3E%3Cline x1='12' y1='4' x2='9' y2='20' stroke-opacity='.6'/%3E%3Cline x1='48' y1='30' x2='45' y2='46' stroke-opacity='.45'/%3E%3Cline x1='78' y1='10' x2='75' y2='26' stroke-opacity='.55'/%3E%3Cline x1='30' y1='60' x2='27' y2='76' stroke-opacity='.5'/%3E%3Cline x1='66' y1='58' x2='63' y2='74' stroke-opacity='.4'/%3E%3C/g%3E%3C/svg%3E")`;
+const SNOW = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='white'%3E%3Ccircle cx='14' cy='18' r='2' fill-opacity='.85'/%3E%3Ccircle cx='70' cy='8' r='1.5' fill-opacity='.7'/%3E%3Ccircle cx='100' cy='46' r='2.5' fill-opacity='.8'/%3E%3Ccircle cx='40' cy='64' r='1.6' fill-opacity='.7'/%3E%3Ccircle cx='86' cy='96' r='2' fill-opacity='.85'/%3E%3Ccircle cx='22' cy='104' r='1.4' fill-opacity='.6'/%3E%3C/g%3E%3C/svg%3E")`;
+
+/** Stars and shooting stars hide behind clouds, rain and snow. */
+const HIDE_IN_BAD_WEATHER =
+  "transition-opacity duration-1000 group-data-[weather=cloudy]/sky:opacity-0 group-data-[weather=rain]/sky:opacity-0 group-data-[weather=storm]/sky:opacity-0 group-data-[weather=snow]/sky:opacity-0";
+
+/** Shooting-star lanes; the last three only appear at night. */
+const SHOOTING_STARS = [
+  { left: "8%", top: "6%", night: false },
+  { left: "38%", top: "2%", night: false },
+  { left: "64%", top: "12%", night: false },
+  { left: "20%", top: "26%", night: true },
+  { left: "52%", top: "20%", night: true },
+  { left: "78%", top: "4%", night: true },
+];
 
 export default function Hero() {
-  return (
-    <MotionConfig reducedMotion="user">
-      <section
-        aria-labelledby="hero-heading"
-        className="relative isolate overflow-hidden bg-white"
-      >
-        <HeroBackground />
+  const rootRef = useRef<HTMLElement>(null);
+  const [mode, setMode] = useState<AtmosphereMode>("auto");
+  const localTime = useLocalTimeAtmosphere();
+  const weather = useVisitorWeather();
+  const live = weather.status === "on" ? weather.data : null;
 
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-14 pt-10 sm:px-8 sm:pb-16 sm:pt-14 lg:px-10 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] xl:gap-2 xl:pb-14 xl:pt-12">
-          <HeroContent />
-          <HeroVisual />
-        </div>
-      </section>
-    </MotionConfig>
-  );
-}
-
-/* ================= Left column ================= */
-
-function HeroContent() {
-  return (
-    <div className="relative z-10 max-w-2xl">
-      <p
-        className={cn(
-          "flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] sm:text-sm sm:tracking-[0.26em]",
-          NAVY,
-          ENTER
-        )}
-      >
-        <span aria-hidden className="h-1 w-9 rounded-full bg-secondary" />
-        Itqaan Technology Solutions
-      </p>
-
-      <h1
-        id="hero-heading"
-        className={cn(
-          "mt-4 text-[2.4rem] font-bold leading-[1.06] tracking-tight sm:text-[3.2rem] xl:text-[2.85rem]",
-          NAVY,
-          ENTER,
-          "delay-100"
-        )}
-      >
-        <span className="block w-fit xl:whitespace-nowrap">Technology that moves</span>
-        <span className="block bg-linear-to-r from-secondary to-[color-mix(in_oklab,var(--color-secondary),#0e1b3d_16%)] bg-clip-text pb-1 text-transparent w-fit xl:whitespace-nowrap">
-          your business forward.
-        </span>
-      </h1>
-
-      <p
-        className={cn(
-          "mt-4 max-w-xl text-base leading-7 text-[#0e1b3d]/85 sm:text-[1.075rem]",
-          ENTER,
-          "delay-200"
-        )}
-      >
-        We design, develop and deliver smart technology solutions that help
-        businesses, institutions and organizations grow, operate efficiently,
-        and thrive in the digital world.
-      </p>
-
-      <div
-        className={cn(
-          "mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4",
-          ENTER,
-          "delay-300"
-        )}
-      >
-        <Button
-          render={<Link href={PRIMARY_CTA.href} />}
-          nativeButton={false}
-          className={cn(
-            "group h-12 gap-2.5 rounded-full bg-secondary px-7 text-base font-semibold shadow-lg shadow-secondary/30 hover:bg-[color-mix(in_oklab,var(--color-secondary),#0e1b3d_8%)] focus-visible:ring-secondary/50",
-            NAVY
-          )}
-        >
-          {PRIMARY_CTA.label}
-          <ArrowRight
-            aria-hidden
-            className="size-4 transition-transform group-hover:translate-x-1"
-          />
-        </Button>
-
-        <Button
-          render={<Link href={SECONDARY_CTA.href} />}
-          nativeButton={false}
-          variant="outline"
-          className={cn(
-            "h-12 gap-2.5 rounded-full border-2 border-[#0e1b3d] bg-white px-7 text-base font-semibold hover:border-primary hover:bg-white hover:text-primary",
-            NAVY
-          )}
-        >
-          <MessageCircleMore aria-hidden className="size-4" />
-          {SECONDARY_CTA.label}
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-/* ================= Right column ================= */
-
-/**
- * Below xl: laptop with the map behind it, then a grid of service cards.
- * xl and up: a wide stage that runs to the page edge, with every element
- * absolutely placed in % so the composition scales as one piece.
- */
-function HeroVisual() {
-  const reduce = useReducedMotion();
+  // Auto follows the clock; with live weather on, the real day/night wins.
+  let auto: Atmosphere = localTime;
+  if (live) auto = live.isDay ? (localTime === "night" ? "day" : localTime) : "night";
+  const atmosphere: Atmosphere = mode === "auto" ? auto : mode;
+  const condition = live?.condition ?? "none";
+  const stormy = condition === "rain" || condition === "storm";
+  useHeroMotion(rootRef);
 
   return (
-    <div className="relative xl:-mr-16 xl:aspect-[2.5/1] 2xl:-mr-32">
-      {/* Stage: laptop, map and skyline */}
-      <div className="relative mx-auto w-full max-w-lg pt-[6%] xl:absolute xl:inset-0 xl:max-w-none xl:pt-0">
-        <div
-          aria-hidden
-          className="absolute inset-x-[5%] top-[10%] -z-10 h-[80%] rounded-full bg-[radial-gradient(closest-side,rgba(169,207,56,0.28),transparent)] blur-2xl xl:inset-x-auto xl:left-[10%] xl:w-[50%]"
-        />
+    <section
+      ref={rootRef}
+      aria-labelledby="hero-heading"
+      data-atmosphere={atmosphere}
+      data-weather={condition}
+      // Day and night skies are dark enough for white text; dawn is not,
+      // unless rain clouds have darkened it.
+      data-tone={atmosphere === "dawn" && !stormy ? "dark" : "light"}
+      className="group/sky relative isolate overflow-hidden"
+    >
+      <SkyBackground />
 
-        <SomaliaMap
-          className={cn(
-            "absolute -right-[6%] top-0 h-[92%] xl:right-[6%] xl:top-[2%] xl:h-[80%]",
-            ENTER,
-            "delay-300 duration-1000"
-          )}
-        />
-        <Skyline className="absolute bottom-[4%] right-0 hidden h-[40%] w-[44%] xl:block" />
-
-        <div
-          className={cn(
-            "relative mb-[18%] ml-[14%] w-[80%] xl:absolute xl:left-[19%] xl:top-[9%] xl:mb-0 xl:ml-0 xl:w-[37%]",
-            ENTER,
-            "zoom-in-95 slide-in-from-bottom-8 duration-1000 delay-200"
-          )}
-        >
-          <Laptop />
-        </div>
-      </div>
-
-      <ul
-        aria-label="Our core services"
-        className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:mt-0 xl:block"
-      >
-        {SERVICES.map((service, i) => (
-          <li
-            key={service.title}
-            style={{ animationDelay: `${500 + i * 100}ms` }}
+      <div className="mx-auto max-w-7xl px-5 pb-16 pt-16 text-center sm:px-8 sm:pb-24 sm:pt-24 lg:px-10 lg:pt-28">
+        <div className="mx-auto max-w-5xl">
+          <div
+            data-reveal="badge"
             className={cn(
-              "xl:absolute xl:z-10 xl:w-[7rem] 2xl:w-[7.6rem]",
-              service.position,
-              ENTER
+              "flex flex-wrap items-center justify-center gap-2",
+              REVEAL
             )}
           >
-            <motion.div
-              animate={reduce ? undefined : { y: [0, -7, 0] }}
-              transition={{
-                duration: 6,
-                delay: service.delay,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              className="h-full"
+            <p
+              className={cn(
+                "inline-flex items-center gap-2 rounded-full bg-white/55 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] ring-1 ring-white/70 backdrop-blur group-data-[tone=light]/sky:bg-[#0a2a6b]/25 group-data-[tone=light]/sky:ring-white/25 sm:text-[0.8rem]",
+                NAVY,
+                LIGHT_TEXT
+              )}
             >
-              <ServiceCard icon={service.icon} title={service.title} />
-            </motion.div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
+              <span aria-hidden className="size-2 rounded-full bg-secondary" />
+              Itqaan Technology Solutions
+            </p>
+            <AtmosphereSwitch
+              mode={mode}
+              atmosphere={atmosphere}
+              onChange={setMode}
+            />
+            <WeatherButton weather={weather} />
+          </div>
 
-function ServiceCard({ icon: Icon, title }: { icon: LucideIcon; title: string }) {
-  return (
-    <div className="flex h-full flex-col items-center justify-center gap-2 rounded-2xl bg-white px-2.5 py-4 text-center shadow-[0_14px_34px_-14px_rgba(14,27,61,0.25)] ring-1 ring-[#0e1b3d]/5 xl:py-3.5">
-      <Icon aria-hidden className={cn("size-7 xl:size-8", LIME_INK)} strokeWidth={1.8} />
-      <span className={cn("text-[0.8rem] font-semibold leading-tight xl:text-[0.75rem]", NAVY)}>
-        {title}
-      </span>
-    </div>
-  );
-}
+          <h1
+            id="hero-heading"
+            data-reveal="headline"
+            className={cn(
+              "mt-6 text-[2.5rem] font-semibold leading-[1.06] tracking-[-0.035em] sm:text-[3.4rem] lg:text-[4.1rem] xl:text-[4.6rem]",
+              NAVY,
+              LIGHT_TEXT,
+              REVEAL
+            )}
+          >
+            {HEADLINE.map((line, li) => (
+              <span key={li} className="block">
+                {line.map((word, wi) => (
+                  <Fragment key={word}>
+                    {/* Mask: the word slides up from behind this edge. The
+                        padding/negative margin keep descenders unclipped. */}
+                    <span className="-mb-[0.14em] inline-block overflow-hidden pb-[0.14em] align-bottom">
+                      <span data-word className="inline-block will-change-transform">
+                        {word}
+                      </span>
+                    </span>
+                    {wi < line.length - 1 && " "}
+                  </Fragment>
+                ))}
+                {li < HEADLINE.length - 1 && " "}
+              </span>
+            ))}
+          </h1>
 
-/* ================= Laptop (CSS 3D) ================= */
+          <p
+            data-reveal="text"
+            className={cn(
+              "mx-auto mt-6 max-w-2xl text-base leading-7 text-[#0e1b3d]/75 transition-colors duration-700 group-data-[tone=light]/sky:text-white/90 group-data-[tone=light]/sky:[text-shadow:0_1px_14px_rgba(1,50,120,0.35)] sm:text-xl sm:leading-8",
+              REVEAL
+            )}
+          >
+            We design, develop and deliver smart technology solutions that help
+            businesses, institutions and organizations grow, operate efficiently,
+            and thrive in the digital world.
+          </p>
 
-/** Whole laptop turned to face front-left, seen slightly from above. */
-const LAPTOP_TILT: CSSProperties = {
-  transformStyle: "preserve-3d",
-  transform: "rotateX(-12deg) rotateY(-24deg) rotateZ(-2deg)",
-};
-/** Lid leans back a little from the hinge. */
-const LID_TILT: CSSProperties = {
-  transformOrigin: "bottom",
-  transform: "rotateX(8deg)",
-};
-/** Keyboard deck lies flat, hinged to the bottom of the lid. */
-const DECK_FLAT: CSSProperties = {
-  transformStyle: "preserve-3d",
-  transformOrigin: "top",
-  transform: "rotateX(90deg)",
-};
-/** Front edge of the deck, folded down to give the base thickness. */
-const DECK_EDGE: CSSProperties = {
-  transformOrigin: "top",
-  transform: "rotateX(-90deg)",
-};
+          <div
+            data-reveal="cta"
+            className={cn(
+              "mt-9 flex flex-wrap items-center justify-center gap-3",
+              REVEAL
+            )}
+          >
+            {/* GSAP moves these plain wrappers, not the buttons themselves,
+                so the buttons' own hover transitions can't drag the motion. */}
+            <span data-cta-item className="inline-flex">
+            <Button
+              render={<Link href={PRIMARY_CTA.href} />}
+              nativeButton={false}
+              className="group h-12 gap-2.5 rounded-full bg-[#0e1b3d] px-7 text-base font-semibold text-white shadow-lg shadow-[#0e1b3d]/20 duration-500 hover:bg-primary focus-visible:ring-primary/50 group-data-[tone=light]/sky:bg-white group-data-[tone=light]/sky:text-[#0e1b3d] group-data-[tone=light]/sky:hover:bg-secondary sm:h-14 sm:px-8 sm:text-lg"
+            >
+              {PRIMARY_CTA.label}
+              <ArrowRight
+                aria-hidden
+                className="size-4 transition-transform group-hover:translate-x-1 sm:size-5"
+              />
+            </Button>
+            </span>
 
-function Laptop() {
-  return (
-    <div aria-hidden className="relative [perspective:1400px]">
-      <div className="relative" style={LAPTOP_TILT}>
-        {/* Lid */}
-        <div
-          className="relative rounded-[4%/6%] bg-linear-to-b from-[#2a3040] to-[#0b0f1a] p-[2.4%] shadow-[0_30px_60px_-24px_rgba(14,27,61,0.55)]"
-          style={LID_TILT}
-        >
-          <div className="relative aspect-[16/10] overflow-hidden rounded-[2%/3%] [container-type:inline-size]">
-            <Screen />
+            <span data-cta-item className="inline-flex">
+            <Button
+              render={<Link href={SECONDARY_CTA.href} />}
+              nativeButton={false}
+              variant="outline"
+              className={cn(
+                "h-12 gap-2.5 rounded-full border-white/70 bg-white/45 px-7 text-base font-semibold backdrop-blur duration-500 hover:bg-white/80 hover:text-primary group-data-[tone=light]/sky:border-white/50 group-data-[tone=light]/sky:bg-[#0a3d8f]/30 group-data-[tone=light]/sky:text-white group-data-[tone=light]/sky:hover:bg-[#0a3d8f]/45 group-data-[tone=light]/sky:hover:text-white sm:h-14 sm:px-8 sm:text-lg",
+                NAVY
+              )}
+            >
+              <MessageCircleMore aria-hidden className="size-4 sm:size-5" />
+              {SECONDARY_CTA.label}
+            </Button>
+            </span>
           </div>
         </div>
 
-        {/* Keyboard deck */}
-        <div
-          className="absolute left-[-3%] right-[-3%] top-full h-[68%] rounded-b-[6%] rounded-t-sm bg-linear-to-b from-[#eef0f4] via-[#dfe3ea] to-[#c4cad4]"
-          style={DECK_FLAT}
-        >
-          <div className="absolute inset-x-[7%] top-[8%] grid h-[52%] grid-cols-14 gap-[1.2%]">
-            {Array.from({ length: 70 }, (_, i) => (
-              <span key={i} className="rounded-[2px] bg-[#2b303b]/85" />
-            ))}
-          </div>
-          <div className="absolute left-1/2 top-[66%] h-[28%] w-[30%] -translate-x-1/2 rounded-md bg-[#cfd4dc] ring-1 ring-black/5" />
+        <ShowcasePhoto />
+      </div>
+    </section>
+  );
+}
+
+/* ================= Atmosphere switch ================= */
+
+function AtmosphereSwitch({
+  mode,
+  atmosphere,
+  onChange,
+}: {
+  mode: AtmosphereMode;
+  atmosphere: Atmosphere;
+  onChange: (next: AtmosphereMode) => void;
+}) {
+  const iconRef = useRef<SVGSVGElement>(null);
+  const index = MODES.findIndex((m) => m.id === mode);
+  const current = MODES[index];
+  const next = MODES[(index + 1) % MODES.length];
+  const Icon = current.icon;
+  // In Auto, show which sky the clock picked, e.g. "Auto · Night".
+  const label =
+    mode === "auto" ? `Auto · ${LABELS[atmosphere]}` : current.label;
+
+  function cycle() {
+    onChange(next.id);
+    if (iconRef.current && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gsap.fromTo(
+        iconRef.current,
+        { rotate: 0 },
+        { rotate: 360, duration: 0.8, ease: "power3.inOut" }
+      );
+    }
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={cycle}
+        aria-label={
+          next.id === "auto"
+            ? "Change atmosphere to Auto (follows your local time)"
+            : `Change atmosphere to ${next.label}`
+        }
+        className={cn(
+          "inline-flex items-center gap-2 rounded-full bg-white/35 px-4 py-1.5 text-xs font-semibold ring-1 ring-white/60 backdrop-blur transition hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary group-data-[tone=light]/sky:bg-[#0a2a6b]/25 group-data-[tone=light]/sky:ring-white/25 group-data-[tone=light]/sky:hover:bg-[#0a2a6b]/40 sm:text-[0.8rem]",
+          NAVY,
+          LIGHT_TEXT
+        )}
+      >
+        <RefreshCw ref={iconRef} aria-hidden className="size-3.5" />
+        Change Atmosphere
+        <span className="inline-flex items-center gap-1 rounded-full bg-white/50 px-2 py-0.5 text-[0.7rem] group-data-[tone=light]/sky:bg-white/15">
+          <Icon aria-hidden className="size-3" />
+          {label}
+        </span>
+      </button>
+      <span className="sr-only" aria-live="polite">
+        {label} atmosphere
+      </span>
+    </>
+  );
+}
+
+/* ================= Showcase photo ================= */
+
+function ShowcasePhoto() {
+  return (
+    <div
+      data-reveal="photo"
+      className={cn(
+        "mx-auto mt-14 max-w-6xl [perspective:1100px] sm:mt-20",
+        REVEAL
+      )}
+    >
+      <div
+        data-hero-photo
+        className="relative origin-top rounded-[1.75rem] bg-white/55 p-2 shadow-[0_40px_80px_-30px_rgba(14,27,61,0.45)] ring-1 ring-white/80 backdrop-blur-sm will-change-transform motion-safe:[transform:rotateX(14deg)_scale(0.9)_translateY(-2%)] sm:p-2.5"
+      >
+        <div className="relative overflow-hidden rounded-[1.35rem]">
+          <Image
+            src={collaboration}
+            alt="Two ITQAAN team members collaborating on code at a laptop"
+            placeholder="blur"
+            sizes="(min-width: 1280px) 1152px, 100vw"
+            className="aspect-[4/3] w-full object-cover object-[50%_40%] sm:aspect-[16/8.5]"
+          />
           <div
-            className="absolute inset-x-0 top-full h-[5%] min-h-1.5 rounded-b-md bg-linear-to-b from-[#b9bfca] to-[#8e95a2]"
-            style={DECK_EDGE}
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-1/2 bg-linear-to-t from-[#0e1b3d]/55 to-transparent sm:block"
           />
         </div>
-      </div>
 
-      {/* Ground shadow */}
-      <div className="absolute -bottom-[34%] left-[-14%] -z-10 h-[16%] w-[110%] rounded-[50%] bg-[#0e1b3d]/25 blur-xl" />
+        {/* Below the photo on phones, overlaid on its lower edge from sm up. */}
+        <ul
+            aria-label="Our core services"
+            className="mt-2 flex flex-wrap justify-center gap-1.5 pb-1 sm:absolute sm:inset-x-8 sm:bottom-8 sm:mt-0 sm:gap-3 sm:pb-0"
+          >
+            {SERVICES.map(({ title, icon: Icon }) => (
+              <li
+                key={title}
+                data-chip
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold shadow-sm ring-1 ring-[#0e1b3d]/5 backdrop-blur sm:px-4 sm:py-2 sm:text-sm sm:ring-0",
+                  NAVY
+                )}
+              >
+                <Icon
+                  aria-hidden
+                  className="size-4 text-[color-mix(in_oklab,var(--color-secondary),#0e1b3d_15%)]"
+                  strokeWidth={2}
+                />
+                {title}
+              </li>
+            ))}
+          </ul>
+      </div>
     </div>
   );
 }
 
-function Screen() {
+/* ================= Sky background ================= */
+
+function SkyBackground() {
   return (
-    <div className="absolute inset-0 bg-linear-to-br from-white via-[#f1f8e1] to-[#cfe58a]">
-      {/* Wallpaper waves */}
-      <svg
-        viewBox="0 0 160 100"
-        preserveAspectRatio="none"
-        className="absolute inset-0 size-full"
-      >
-        <defs>
-          <linearGradient id="hero-screen-wave" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0%" stopColor="#a9cf38" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="#6f9a1d" stopOpacity="0.95" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M0 62 C 40 48 70 86 110 70 S 150 44 160 40 V100 H0 Z"
-          fill="url(#hero-screen-wave)"
-          opacity="0.55"
-        />
-        <path
-          d="M0 80 C 36 64 78 98 118 82 S 152 62 160 60 V100 H0 Z"
-          fill="url(#hero-screen-wave)"
-        />
-        <path
-          d="M0 70 C 44 56 74 92 114 76 S 150 52 160 48"
-          fill="none"
-          stroke="#ffffff"
-          strokeOpacity="0.7"
-          strokeWidth="0.8"
-        />
-        <path
-          d="M40 0 C 70 22 96 10 160 30 V0 Z"
-          fill="#a9cf38"
-          opacity="0.12"
-        />
-      </svg>
-
-      {/* Brand mark */}
-      <div className="absolute inset-0 flex items-center justify-center gap-[3cqw] pb-[6cqw]">
-        <span className="flex size-[13cqw] items-center justify-center rounded-[3cqw] bg-primary font-display text-[7.5cqw] font-bold text-white shadow-[0_2cqw_4cqw_-1cqw_rgba(66,90,168,0.55)]">
-          I
-        </span>
-        <span className="font-display text-[11cqw] font-bold tracking-tight text-primary">
-          Itqaan
-        </span>
-      </div>
-
-      {/* Glass reflection */}
-      <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-white/35 via-transparent to-transparent" />
-    </div>
-  );
-}
-
-/* ================= Somalia map ================= */
-
-/** Outline projected from real border coordinates (lon/lat × 20). */
-const SOMALIA_PATH =
-  "M45.0 14.8 L51.4 18.4 L55.4 26.8 L64.4 35.0 L74.2 35.2 L93.2 30.0 L115.0 27.6 L132.6 21.4 L142.4 20.2 L149.6 16.4 L161.0 15.8 L167.4 15.4 L176.6 12.4 L187.2 10.4 L196.6 3.6 L204.2 3.6 L204.6 9.0 L202.8 20.6 L203.0 31.2 L198.6 38.4 L193.0 60.0 L183.4 82.4 L171.0 108.0 L153.8 137.2 L136.8 159.6 L113.2 186.8 L93.2 203.0 L63.4 223.0 L44.8 238.2 L22.8 262.4 L18.2 273.0 L13.6 277.6 L1.8 261.2 L1.8 188.4 L19.2 165.6 L24.6 159.4 L37.4 159.0 L55.2 144.8 L81.2 144.0 L137.8 84.0 L121.0 84.2 L55.6 60.4 L48.0 53.2 L40.6 43.6 L33.2 32.6 L37.6 25.4 Z";
-
-/** Mogadishu, projected with the same formula. */
-const MOGADISHU = { x: 88.8, y: 203.2 };
-
-/** Soft light flares scattered over the map. */
-const SPARKLES = [
-  { x: 150, y: 40, r: 9 },
-  { x: 120, y: 120, r: 7 },
-  { x: 70, y: 196, r: 6 },
-];
-
-function SomaliaMap({ className }: { className?: string }) {
-  return (
-    <svg
+    <div
       aria-hidden
-      viewBox="0 0 208 282"
-      className={cn("pointer-events-none aspect-[208/282] overflow-visible", className)}
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
     >
-      <defs>
-        <pattern
-          id="hero-map-dots"
-          width="4.2"
-          height="4.2"
-          patternUnits="userSpaceOnUse"
+      {/* Day sky: Fluxbase's vivid blue (#0171E3 → #56A3FB → #ACCCEA),
+          melting into white at the bottom so it flows into the page */}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,#0171e3_0%,#56a3fb_38%,#acccea_64%,#e9f1fa_84%,#ffffff_96%)]" />
+      {/* Dawn and night skies crossfade over the day sky */}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,#6f83c9_0%,#9fb2e0_26%,#cfe0a6_56%,#e9f3c9_76%,#ffffff_100%)] opacity-0 transition-opacity duration-1000 ease-out group-data-[atmosphere=dawn]/sky:opacity-100 motion-reduce:transition-none" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,#070f2b_0%,#13235a_24%,#2c418f_48%,#6f84c8_72%,#dfe5f5_90%,#ffffff_100%)] opacity-0 transition-opacity duration-1000 ease-out group-data-[atmosphere=night]/sky:opacity-100 motion-reduce:transition-none" />
+
+      {/* Film grain over every sky, so the gradients never look flat or band */}
+      <div
+        className="absolute inset-0 opacity-[0.14] mix-blend-overlay"
+        style={{ backgroundImage: GRAIN, backgroundSize: "180px 180px" }}
+      />
+
+      {/* Star dots: faint by day, bright at night, hidden behind bad weather */}
+      <div className={cn("absolute inset-0", HIDE_IN_BAD_WEATHER)}>
+      <div className="absolute inset-0 opacity-30 transition-opacity duration-1000 group-data-[atmosphere=dawn]/sky:opacity-45 group-data-[atmosphere=night]/sky:opacity-100">
+        {STARS.map((s, i) => (
+          <span
+            key={i}
+            data-star
+            className="absolute rounded-full bg-white"
+            style={{ left: s.left, top: s.top, width: s.size, height: s.size }}
+          />
+        ))}
+      </div>
+
+      {/* Shooting stars: a few by day, more at night */}
+      {SHOOTING_STARS.map((s, i) => (
+        <div
+          key={i}
+          className={cn(
+            "absolute transition-opacity duration-1000",
+            s.night &&
+              "opacity-0 group-data-[atmosphere=night]/sky:opacity-100"
+          )}
+          style={{ left: s.left, top: s.top }}
         >
-          <circle cx="2.1" cy="2.1" r="1.45" fill="#8fbf2a" />
-        </pattern>
-        <linearGradient id="hero-map-fade" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="#fff" stopOpacity="1" />
-          <stop offset="78%" stopColor="#fff" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="#fff" stopOpacity="0.25" />
-        </linearGradient>
-        <mask id="hero-map-mask">
-          <rect width="208" height="282" fill="url(#hero-map-fade)" />
-        </mask>
-        <radialGradient id="hero-map-flare">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
-          <stop offset="35%" stopColor="#e9f6c4" stopOpacity="0.8" />
-          <stop offset="100%" stopColor="#a9cf38" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      <g mask="url(#hero-map-mask)">
-        <path d={SOMALIA_PATH} fill="#a9cf38" fillOpacity="0.18" />
-        <path d={SOMALIA_PATH} fill="url(#hero-map-dots)" />
-        <path
-          d={SOMALIA_PATH}
-          fill="none"
-          stroke="#8fbf2a"
-          strokeOpacity="0.8"
-          strokeWidth="1.1"
-          strokeLinejoin="round"
-        />
-      </g>
-
-      {SPARKLES.map((s) => (
-        <circle key={`${s.x}-${s.y}`} cx={s.x} cy={s.y} r={s.r} fill="url(#hero-map-flare)" />
+          <span
+            data-shooting-star
+            className="block h-px w-28 rotate-[22deg] bg-linear-to-r from-transparent via-white/70 to-white opacity-0 sm:w-36"
+          />
+        </div>
       ))}
+      </div>
 
-      {/* Mogadishu HQ marker */}
-      <circle
-        cx={MOGADISHU.x}
-        cy={MOGADISHU.y}
-        r="6"
-        fill="#425aa8"
-        fillOpacity="0.35"
-        className="origin-center animate-ping [transform-box:fill-box] motion-reduce:animate-none"
+      {/* Slow-drifting colour blobs that keep the sky alive */}
+      <div
+        data-hero-blob
+        className="absolute -left-[10%] top-[4%] size-[36rem] rounded-full bg-[radial-gradient(closest-side,rgba(66,90,168,0.22),transparent)] blur-2xl"
       />
-      <circle
-        cx={MOGADISHU.x}
-        cy={MOGADISHU.y}
-        r="3.5"
-        fill="#425aa8"
-        stroke="#fff"
-        strokeWidth="1.5"
+      <div
+        data-hero-blob
+        className="absolute -right-[12%] top-[18%] size-[34rem] rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.7),transparent)] blur-2xl"
       />
-    </svg>
+      <div
+        data-hero-blob
+        className="absolute bottom-[8%] left-[25%] size-[40rem] rounded-full bg-[radial-gradient(closest-side,rgba(169,207,56,0.22),transparent)] blur-3xl"
+      />
+
+      {/* Clouds on both sides, dimmed into a lavender haze at night */}
+      <div className="absolute inset-0 transition-opacity duration-1000 group-data-[atmosphere=dawn]/sky:opacity-90 group-data-[atmosphere=night]/sky:opacity-45">
+        <CloudBank
+          data-hero-cloud="left"
+          className="-left-24 top-[14%] w-[18rem] opacity-70 sm:-left-20 sm:w-[24rem] sm:opacity-95 lg:top-[18%] lg:w-[28rem]"
+        />
+        <CloudBank
+          data-hero-cloud="right"
+          className="-right-24 top-[22%] w-[18rem] -scale-x-100 opacity-70 sm:-right-20 sm:w-[24rem] sm:opacity-95 lg:top-[16%] lg:w-[28rem]"
+        />
+      </div>
+
+      <WeatherLayers />
+    </div>
   );
 }
 
-/* ================= Skyline ================= */
-
-function Skyline({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 420 140"
-      preserveAspectRatio="xMidYMax meet"
-      className={className}
-    >
-      <defs>
-        <linearGradient id="hero-skyline" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="#a9cf38" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#a9cf38" stopOpacity="0.15" />
-        </linearGradient>
-        <linearGradient id="hero-skyline-far" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="#425aa8" stopOpacity="0.16" />
-          <stop offset="100%" stopColor="#425aa8" stopOpacity="0.04" />
-        </linearGradient>
-      </defs>
-
-      {/* Far layer */}
-      <g fill="url(#hero-skyline-far)">
-        <rect x="20" y="70" width="18" height="70" rx="2" />
-        <rect x="60" y="52" width="16" height="88" rx="2" />
-        <rect x="150" y="60" width="20" height="80" rx="2" />
-        <rect x="300" y="56" width="18" height="84" rx="2" />
-        <rect x="372" y="66" width="20" height="74" rx="2" />
-      </g>
-
-      {/* Near layer */}
-      <g fill="url(#hero-skyline)">
-        <rect x="0" y="92" width="26" height="48" rx="2" />
-        <rect x="32" y="76" width="22" height="64" rx="2" />
-        <rect x="82" y="84" width="30" height="56" rx="2" />
-        <rect x="118" y="62" width="20" height="78" rx="2" />
-        <rect x="176" y="82" width="30" height="58" rx="2" />
-        {/* Mosque: dome and minaret */}
-        <path d="M222 140 V108 a30 30 0 0 1 60 0 V140 Z" />
-        <rect x="248" y="68" width="8" height="24" rx="1" />
-        <rect x="292" y="22" width="10" height="118" rx="2" />
-        <path d="M292 22 L297 10 L302 22 Z" />
-        <rect x="322" y="80" width="26" height="60" rx="2" />
-        <rect x="354" y="70" width="22" height="70" rx="2" />
-        <rect x="384" y="96" width="36" height="44" rx="2" />
-      </g>
-
-      {/* Tree line */}
-      <path
-        d="M0 140 C 10 124 22 132 30 126 S 50 120 60 128 S 84 118 96 128 S 124 120 136 128 S 166 118 180 128 S 210 120 224 130 S 262 120 280 130 S 316 118 330 128 S 366 120 380 128 S 408 120 420 126 V140 Z"
-        fill="#a9cf38"
-        fillOpacity="0.45"
-      />
-    </svg>
-  );
-}
-
-/* ================= Background ================= */
-
-type Blob = {
-  /** Placement, size, colour and blur. */
-  className: string;
-  /** Keyframes, as % of the blob's own size so movement scales with it. */
-  x: string[];
-  y: string[];
-  scale: number[];
-  /** Loop length in seconds (kept between 12 and 20). */
-  duration: number;
-};
+/* ================= Live weather layers ================= */
 
 /**
- * Large blurred brand-colour blobs that drift slowly, so lime and blue
- * blend into each other. Only `transform` is animated, which the GPU
- * composites cheaply; the blur itself is static.
+ * Only visible when live weather is on (data-weather on the section):
+ * an overcast veil, extra cloud cover, rain, snow and lightning.
+ * GSAP animates the rain, snow and lightning (see useHeroMotion).
  */
-const BLOBS: Blob[] = [
-  {
-    className:
-      "-left-[12rem] -top-[10rem] size-[34rem] bg-[radial-gradient(closest-side,rgba(169,207,56,0.42),rgba(169,207,56,0.12)_60%,transparent)] sm:size-[42rem]",
-    x: ["0%", "22%", "8%", "0%"],
-    y: ["0%", "14%", "26%", "0%"],
-    scale: [1, 1.12, 0.94, 1],
-    duration: 18,
-  },
-  {
-    className:
-      "-right-[10rem] -top-[12rem] size-[32rem] bg-[radial-gradient(closest-side,rgba(66,90,168,0.26),rgba(66,90,168,0.08)_60%,transparent)] sm:size-[40rem]",
-    x: ["0%", "-18%", "-6%", "0%"],
-    y: ["0%", "20%", "6%", "0%"],
-    scale: [1, 0.92, 1.1, 1],
-    duration: 20,
-  },
-  {
-    className:
-      "left-[30%] top-[20%] size-[28rem] bg-[radial-gradient(closest-side,rgba(206,220,255,0.7),rgba(206,220,255,0.2)_60%,transparent)] sm:size-[36rem]",
-    x: ["0%", "-24%", "16%", "0%"],
-    y: ["0%", "-12%", "10%", "0%"],
-    scale: [1, 1.15, 0.9, 1],
-    duration: 16,
-  },
-  {
-    className:
-      "-bottom-[14rem] right-[8%] size-[32rem] bg-[radial-gradient(closest-side,rgba(169,207,56,0.36),rgba(169,207,56,0.1)_60%,transparent)] sm:size-[40rem]",
-    x: ["0%", "-20%", "10%", "0%"],
-    y: ["0%", "-16%", "-4%", "0%"],
-    scale: [1, 1.08, 0.95, 1],
-    duration: 14,
-  },
-  {
-    className:
-      "-bottom-[12rem] -left-[6rem] size-[26rem] bg-[radial-gradient(closest-side,rgba(225,242,190,0.8),rgba(225,242,190,0.2)_60%,transparent)] sm:size-[32rem]",
-    x: ["0%", "26%", "12%", "0%"],
-    y: ["0%", "-10%", "-22%", "0%"],
-    scale: [1, 0.94, 1.12, 1],
-    duration: 19,
-  },
-];
+function WeatherLayers() {
+  return (
+    <>
+      {/* Overcast veil: greys the sky, heavier for rain and storms */}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(58,72,98,0.75)_0%,rgba(96,110,138,0.55)_45%,rgba(140,152,175,0.25)_75%,transparent_100%)] opacity-0 transition-opacity duration-1000 group-data-[weather=cloudy]/sky:opacity-45 group-data-[weather=rain]/sky:opacity-80 group-data-[weather=snow]/sky:opacity-50 group-data-[weather=storm]/sky:opacity-100" />
 
-function HeroBackground() {
-  const reduce = useReducedMotion();
+      {/* Extra cloud cover across the top */}
+      <div className="absolute inset-0 opacity-0 transition-opacity duration-1000 group-data-[weather=cloudy]/sky:opacity-90 group-data-[weather=rain]/sky:opacity-75 group-data-[weather=snow]/sky:opacity-80 group-data-[weather=storm]/sky:opacity-60">
+        <CloudBank
+          data-hero-cloud="left"
+          className="left-[14%] -top-[16%] w-[22rem] sm:w-[30rem] lg:w-[34rem]"
+        />
+        <CloudBank
+          data-hero-cloud="right"
+          className="right-[8%] -top-[13%] w-[20rem] -scale-x-100 sm:w-[28rem] lg:w-[30rem]"
+        />
+      </div>
+
+      {/* Rain: two layers at different sizes and speeds for depth */}
+      <div className="absolute inset-0 opacity-0 transition-opacity duration-1000 group-data-[weather=rain]/sky:opacity-100 group-data-[weather=storm]/sky:opacity-100">
+        <div
+          data-precip="90"
+          className="absolute inset-0"
+          style={{ backgroundImage: RAIN, backgroundSize: "90px 90px" }}
+        />
+        <div
+          data-precip="140"
+          className="absolute inset-0 opacity-60"
+          style={{ backgroundImage: RAIN, backgroundSize: "140px 140px" }}
+        />
+      </div>
+
+      {/* Snow */}
+      <div className="absolute inset-0 opacity-0 transition-opacity duration-1000 group-data-[weather=snow]/sky:opacity-100">
+        <div
+          data-snow="120"
+          className="absolute inset-0"
+          style={{ backgroundImage: SNOW, backgroundSize: "120px 120px" }}
+        />
+      </div>
+
+      {/* Lightning: occasional soft flashes during storms */}
+      <div className="absolute inset-0 opacity-0 group-data-[weather=storm]/sky:opacity-100">
+        <div data-lightning className="absolute inset-0 bg-white opacity-0" />
+      </div>
+    </>
+  );
+}
+
+/* ================= Live weather (opt-in) ================= */
+
+type WeatherState =
+  | { status: "off" | "locating" | "error"; data: null }
+  | { status: "on"; data: HeroWeather };
+
+const WEATHER_OPT_IN_KEY = "itqaan-hero-weather";
+
+/**
+ * Visitor's live weather. Nothing happens until the visitor clicks
+ * "Use my weather"; only then does the browser ask for location. The opt-in
+ * is remembered in this browser, and on later visits the weather loads
+ * silently only if location permission is still granted.
+ */
+function useVisitorWeather() {
+  const [state, setState] = useState<WeatherState>({ status: "off", data: null });
+
+  const load = useCallback(() => {
+    if (!("geolocation" in navigator)) {
+      setState({ status: "error", data: null });
+      return;
+    }
+    setState((s) => (s.status === "on" ? s : { status: "locating", data: null }));
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        try {
+          // Rounded to ~10 km before it leaves the browser.
+          const lat = coords.latitude.toFixed(1);
+          const lon = coords.longitude.toFixed(1);
+          const res = await fetch(`/api/weather?lat=${lat}&lon=${lon}`);
+          if (!res.ok) throw new Error(String(res.status));
+          setState({ status: "on", data: (await res.json()) as HeroWeather });
+          try {
+            localStorage.setItem(WEATHER_OPT_IN_KEY, "on");
+          } catch {}
+        } catch {
+          setState({ status: "error", data: null });
+        }
+      },
+      () => {
+        setState({ status: "error", data: null });
+        try {
+          localStorage.removeItem(WEATHER_OPT_IN_KEY);
+        } catch {}
+      },
+      { enableHighAccuracy: false, maximumAge: 30 * 60_000, timeout: 10_000 }
+    );
+  }, []);
+
+  const turnOff = useCallback(() => {
+    setState({ status: "off", data: null });
+    try {
+      localStorage.removeItem(WEATHER_OPT_IN_KEY);
+    } catch {}
+  }, []);
+
+  // Returning visitor who opted in before: reload silently, never re-prompt.
+  useEffect(() => {
+    let cancelled = false;
+    try {
+      if (localStorage.getItem(WEATHER_OPT_IN_KEY) !== "on") return;
+    } catch {
+      return;
+    }
+    navigator.permissions
+      ?.query({ name: "geolocation" })
+      .then((p) => {
+        if (!cancelled && p.state === "granted") load();
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [load]);
+
+  // Refresh every 15 minutes while it's on.
+  useEffect(() => {
+    if (state.status !== "on") return;
+    const id = window.setInterval(load, 15 * 60_000);
+    return () => window.clearInterval(id);
+  }, [state.status, load]);
+
+  return { ...state, load, turnOff };
+}
+
+const CONDITIONS: Record<WeatherCondition, { label: string; icon: LucideIcon }> = {
+  clear: { label: "Clear", icon: Sun },
+  cloudy: { label: "Cloudy", icon: Cloud },
+  rain: { label: "Rain", icon: CloudRain },
+  storm: { label: "Storm", icon: CloudLightning },
+  snow: { label: "Snow", icon: CloudSnow },
+};
+
+function WeatherButton({
+  weather,
+}: {
+  weather: ReturnType<typeof useVisitorWeather>;
+}) {
+  let Icon: LucideIcon = CloudSun;
+  let text = "Use my weather";
+  let label = "Show the live weather where you are (asks for your location)";
+
+  if (weather.status === "locating") {
+    Icon = LoaderCircle;
+    text = "Finding your weather…";
+    label = text;
+  } else if (weather.status === "error") {
+    Icon = CloudOff;
+    text = "Weather unavailable · retry";
+    label = "Live weather unavailable. Try again";
+  } else if (weather.status === "on") {
+    const c = CONDITIONS[weather.data.condition];
+    const isClearNight = weather.data.condition === "clear" && !weather.data.isDay;
+    Icon = isClearNight ? Moon : c.icon;
+    text = `${c.label} · ${weather.data.temperature}°C`;
+    label = `Live weather on: ${c.label}, ${weather.data.temperature}°C. Turn off live weather`;
+  }
 
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      {/* Base wash: white with very light blue and green tones */}
-      <div className="absolute inset-0 bg-linear-to-br from-[#f4f7ff] via-white to-[#f3f9e6]" />
-
-      {/* Animated gradient blobs */}
-      {BLOBS.map((blob, i) => (
-        <motion.div
-          key={i}
-          initial={false}
-          animate={
-            reduce ? undefined : { x: blob.x, y: blob.y, scale: blob.scale }
-          }
-          transition={{
-            duration: blob.duration,
-            repeat: Infinity,
-            ease: "easeInOut",
-            times: [0, 0.35, 0.7, 1],
-          }}
+    <>
+      <button
+        type="button"
+        onClick={weather.status === "on" ? weather.turnOff : weather.load}
+        disabled={weather.status === "locating"}
+        aria-label={label}
+        aria-pressed={weather.status === "on"}
+        className={cn(
+          "inline-flex items-center gap-2 rounded-full bg-white/35 px-4 py-1.5 text-xs font-semibold ring-1 ring-white/60 backdrop-blur transition hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait group-data-[tone=light]/sky:bg-[#0a2a6b]/25 group-data-[tone=light]/sky:ring-white/25 group-data-[tone=light]/sky:hover:bg-[#0a2a6b]/40 sm:text-[0.8rem]",
+          weather.status === "on" &&
+            "ring-secondary/80 group-data-[tone=light]/sky:ring-secondary/70",
+          NAVY,
+          LIGHT_TEXT
+        )}
+      >
+        <Icon
+          aria-hidden
           className={cn(
-            "absolute rounded-full blur-2xl will-change-transform",
-            blob.className
+            "size-3.5",
+            weather.status === "locating" && "animate-spin motion-reduce:animate-none"
           )}
         />
-      ))}
+        {text}
+      </button>
+      <span className="sr-only" aria-live="polite">
+        {weather.status === "on" ? `Live weather: ${text}` : ""}
+      </span>
+    </>
+  );
+}
 
-      {/* Slow rotating sheen that blends the two brand colours */}
-      <motion.div
-        initial={false}
-        animate={reduce ? undefined : { rotate: 360 }}
-        transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-        className="absolute left-1/2 top-1/2 size-[110vmax] -translate-x-1/2 -translate-y-1/2 bg-[conic-gradient(from_0deg,rgba(169,207,56,0.10),rgba(66,90,168,0.07),rgba(255,255,255,0)_45%,rgba(169,207,56,0.08)_70%,rgba(66,90,168,0.06),rgba(169,207,56,0.10))] opacity-80 will-change-transform"
-      />
-
-      {/* Flowing lime swooshes */}
-      <svg
-        viewBox="0 0 1440 260"
-        preserveAspectRatio="none"
-        className="absolute inset-x-0 bottom-0 h-44 w-full sm:h-56"
-      >
-        <defs>
-          <linearGradient id="hero-wave-a" x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0%" stopColor="#a9cf38" stopOpacity="0.35" />
-            <stop offset="40%" stopColor="#a9cf38" stopOpacity="0.12" />
-            <stop offset="100%" stopColor="#a9cf38" stopOpacity="0.55" />
-          </linearGradient>
-          <linearGradient id="hero-wave-b" x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0%" stopColor="#a9cf38" stopOpacity="0.5" />
-            <stop offset="55%" stopColor="#a9cf38" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#a9cf38" stopOpacity="0.35" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M0 120 C 240 150 420 250 760 210 S 1220 90 1440 60 V260 H0 Z"
-          fill="url(#hero-wave-b)"
-        />
-        <path
-          d="M0 200 C 300 190 520 260 860 236 S 1280 150 1440 140 V260 H0 Z"
-          fill="url(#hero-wave-a)"
-        />
-        <path
-          d="M0 96 C 260 130 460 236 780 196 S 1230 70 1440 40"
-          fill="none"
-          stroke="#a9cf38"
-          strokeOpacity="0.6"
-          strokeWidth="2"
-        />
-        <path
-          d="M0 140 C 280 170 480 250 800 222 S 1250 110 1440 90"
-          fill="none"
-          stroke="#ffffff"
-          strokeOpacity="0.9"
-          strokeWidth="3"
-        />
-      </svg>
+/** Puffy cloud built from soft, overlapping white shapes. */
+function CloudBank({
+  className,
+  ...rest
+}: { className?: string } & Record<`data-${string}`, string>) {
+  return (
+    <div className={cn("absolute aspect-[2/1.1]", className)} {...rest}>
+      {/* Soft body: wide, flat ellipses so the cloud reads as vapour, not bubbles */}
+      <div className="absolute inset-0 blur-[14px]">
+        <Puff className="left-[0%] top-[46%] h-[44%] w-[70%]" />
+        <Puff className="left-[30%] top-[40%] h-[50%] w-[70%]" />
+        <Puff className="left-[16%] top-[22%] h-[46%] w-[42%]" />
+        <Puff className="left-[40%] top-[10%] h-[52%] w-[40%]" />
+        <Puff className="left-[62%] top-[26%] h-[40%] w-[34%]" />
+      </div>
+      {/* Crisper highlights on top give the billowing edge */}
+      <div className="absolute inset-0 blur-[5px]">
+        <Puff tone="light" className="left-[22%] top-[26%] h-[30%] w-[26%]" />
+        <Puff tone="light" className="left-[44%] top-[14%] h-[34%] w-[26%]" />
+        <Puff tone="light" className="left-[64%] top-[32%] h-[24%] w-[20%]" />
+      </div>
     </div>
   );
+}
+
+function Puff({
+  className,
+  tone = "body",
+}: {
+  className: string;
+  tone?: "body" | "light";
+}) {
+  return (
+    <span
+      className={cn(
+        "absolute rounded-[50%]",
+        tone === "body"
+          ? "bg-[radial-gradient(ellipse_at_45%_35%,rgba(255,255,255,0.98)_0%,rgba(250,252,255,0.9)_45%,rgba(222,231,248,0.6)_75%,rgba(214,224,242,0)_100%)]"
+          : "bg-[radial-gradient(ellipse_at_40%_30%,#ffffff_0%,rgba(255,255,255,0.8)_55%,rgba(255,255,255,0)_100%)]",
+        className
+      )}
+    />
+  );
+}
+
+/* ================= GSAP motion ================= */
+
+/**
+ * - Photo starts tilted back and flattens as the page scrolls (scrubbed).
+ * - Clouds drift gently and move with a soft parallax on scroll.
+ * - Background blobs drift slowly so the sky blends over time.
+ * All of it is skipped for users who prefer reduced motion.
+ */
+function useHeroMotion(rootRef: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
+
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const q = gsap.utils.selector(root);
+
+      // Entrance. If the CSS safety net already revealed the content (JS
+      // arrived late), skip it rather than hiding and replaying.
+      const badge = q("[data-reveal=badge]")[0];
+      const alreadyVisible =
+        !!badge && getComputedStyle(badge).opacity === "1";
+      gsap.set(q("[data-reveal]"), { animation: "none" });
+
+      if (!alreadyVisible) {
+        // Explicit start AND end values (fromTo), so the result never depends
+        // on reading an element's current, possibly mid-animation, state.
+        const done = { clearProps: "transform,opacity,filter" };
+        gsap
+          .timeline({ defaults: { ease: "expo.out" } })
+          .fromTo(
+            q("[data-reveal=badge]"),
+            { y: 18, opacity: 0, filter: "blur(6px)" },
+            { y: 0, opacity: 1, filter: "blur(0px)", duration: 1, ...done }
+          )
+          .fromTo(
+            q("[data-word]"),
+            { yPercent: 115, rotate: 4, opacity: 0 },
+            {
+              yPercent: 0,
+              rotate: 0,
+              opacity: 1,
+              duration: 1.25,
+              stagger: 0.075,
+              ...done,
+            },
+            "-=0.75"
+          )
+          .fromTo(
+            q("[data-reveal=text]"),
+            { y: 24, opacity: 0, filter: "blur(10px)" },
+            { y: 0, opacity: 1, filter: "blur(0px)", duration: 1.2, ...done },
+            "-=0.95"
+          )
+          .fromTo(
+            q("[data-cta-item]"),
+            { y: 22, opacity: 0, scale: 0.95 },
+            {
+              y: 0,
+              opacity: 1,
+              scale: 1,
+              duration: 1.1,
+              stagger: 0.12,
+              ...done,
+            },
+            "-=0.95"
+          )
+          .fromTo(
+            q("[data-reveal=photo]"),
+            { y: 90, opacity: 0 },
+            { y: 0, opacity: 1, duration: 1.7, ...done },
+            "-=0.85"
+          )
+          .fromTo(
+            q("[data-chip]"),
+            { y: 16, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.9,
+              stagger: 0.08,
+              ease: "power3.out",
+              ...done,
+            },
+            "-=1"
+          );
+      }
+
+      // Photo: tilted -> flat, tied to the first part of the scroll.
+      gsap.fromTo(
+        q("[data-hero-photo]"),
+        { ...PHOTO_TILT },
+        {
+          rotateX: 0,
+          scale: 1,
+          yPercent: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: root,
+            start: "top top",
+            end: () => `+=${Math.round(window.innerHeight * 0.55)}`,
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+          },
+        }
+      );
+
+      // Clouds: ambient drift plus scroll parallax.
+      q("[data-hero-cloud]").forEach((cloud, i) => {
+        const dir = cloud.dataset.heroCloud === "left" ? 1 : -1;
+        gsap.to(cloud, {
+          x: 28 * dir,
+          y: i % 2 ? 10 : -10,
+          duration: 9 + i * 2,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1,
+        });
+        gsap.to(cloud, {
+          yPercent: -35,
+          xPercent: -12 * dir,
+          ease: "none",
+          scrollTrigger: {
+            trigger: root,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+      });
+
+      // Background blobs: slow 12–20s drift.
+      q("[data-hero-blob]").forEach((blob, i) => {
+        gsap.to(blob, {
+          xPercent: [18, -16, 12][i] ?? 10,
+          yPercent: [12, 16, -14][i] ?? 10,
+          scale: [1.12, 0.92, 1.1][i] ?? 1.05,
+          duration: [16, 18, 14][i] ?? 16,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1,
+        });
+      });
+
+      // Stars: each twinkles on its own slow, random rhythm.
+      q("[data-star]").forEach((star) => {
+        gsap.fromTo(
+          star,
+          { opacity: gsap.utils.random(0.35, 0.9) },
+          {
+            opacity: gsap.utils.random(0.05, 0.3),
+            duration: gsap.utils.random(1.6, 3.6),
+            delay: gsap.utils.random(0, 3),
+            ease: "sine.inOut",
+            yoyo: true,
+            repeat: -1,
+          }
+        );
+      });
+
+      // Shooting stars: streak along their 22° angle, then wait a random
+      // 3–8s before the next one, so the sky never feels mechanical.
+      const angle = (22 * Math.PI) / 180;
+      q("[data-shooting-star]").forEach((streak) => {
+        const distance = gsap.utils.random(260, 420);
+        gsap
+          .timeline({
+            repeat: -1,
+            delay: gsap.utils.random(0.5, 6),
+            repeatDelay: gsap.utils.random(3, 8),
+          })
+          .fromTo(
+            streak,
+            { x: 0, y: 0, opacity: 0 },
+            {
+              x: Math.cos(angle) * distance,
+              y: Math.sin(angle) * distance,
+              duration: 1.1,
+              ease: "power2.in",
+            }
+          )
+          .to(streak, { opacity: 1, duration: 0.25, ease: "none" }, 0)
+          .to(streak, { opacity: 0, duration: 0.35, ease: "none" }, 0.75);
+      });
+
+      // Weather (only visible when live weather is on). Each layer moves by
+      // exactly one tile height per loop, so the repeat is seamless.
+      q("[data-precip]").forEach((layer) => {
+        const tile = Number(layer.dataset.precip);
+        gsap.fromTo(
+          layer,
+          { backgroundPosition: "0px 0px" },
+          {
+            backgroundPosition: `0px ${tile}px`,
+            duration: tile / 260,
+            ease: "none",
+            repeat: -1,
+          }
+        );
+      });
+      q("[data-snow]").forEach((layer) => {
+        const tile = Number(layer.dataset.snow);
+        gsap.fromTo(
+          layer,
+          { backgroundPosition: "0px 0px" },
+          {
+            backgroundPosition: `0px ${tile}px`,
+            duration: tile / 22,
+            ease: "none",
+            repeat: -1,
+          }
+        );
+      });
+      q("[data-lightning]").forEach((flash) => {
+        gsap
+          .timeline({ repeat: -1, repeatDelay: gsap.utils.random(4, 9), delay: 2 })
+          .to(flash, { opacity: 0.5, duration: 0.05, ease: "none" })
+          .to(flash, { opacity: 0, duration: 0.12 })
+          .to(flash, { opacity: 0.3, duration: 0.05, ease: "none" }, "+=0.08")
+          .to(flash, { opacity: 0, duration: 0.45, ease: "power2.out" });
+      });
+    });
+
+    return () => mm.revert();
+  }, [rootRef]);
 }
