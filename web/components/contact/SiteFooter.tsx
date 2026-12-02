@@ -1,17 +1,12 @@
 import Link from "next/link";
 import { Mail, MapPin } from "lucide-react";
 
-const productLinks = [
-  { label: "Maareeye ERP", href: "/products" },
-  { label: "Medicore", href: "/products" },
-  { label: "LearnHub", href: "/products" },
-  { label: "UniWare", href: "/products" },
-  { label: "Hoy Property", href: "/products" },
-];
+// Products column removed until ITQAAN's products are built. To bring it back,
+// add a productLinks list and <FooterLinkGroup title="Products" …/>, and widen
+// the grid to four columns again.
 
 const resourceLinks = [
   { label: "About", href: "/about" },
-  { label: "Case Studies", href: "/case-studies" },
   { label: "FAQs", href: "/faqs" },
   { label: "Blog", href: "/blog" },
 ];
@@ -19,7 +14,7 @@ const resourceLinks = [
 export default function SiteFooter() {
   return (
     <footer className="bg-white">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.7fr_0.8fr_0.8fr_1fr] lg:gap-12 lg:px-10 lg:py-16">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.7fr_0.8fr_1fr] lg:gap-12 lg:px-10 lg:py-16">
         <div className="max-w-sm">
           <Link
             href="/"
@@ -39,7 +34,6 @@ export default function SiteFooter() {
           </p>
         </div>
 
-        <FooterLinkGroup title="Products" links={productLinks} />
         <FooterLinkGroup title="Resources" links={resourceLinks} />
 
         <div>
