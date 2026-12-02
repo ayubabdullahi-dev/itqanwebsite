@@ -46,7 +46,7 @@ export default function ServicePage({ params }: PageProps<"/services/[slug]">) {
 function BannerPlaceholder() {
   return (
     <main className="bg-white">
-      <div className="h-[22rem] bg-[linear-gradient(160deg,#0a1433_0%,#13235a_55%,#2c418f_100%)] sm:h-[25rem]" />
+      <div className="h-[22rem] bg-[color-mix(in_oklab,#0e1b3d_2%,white)] sm:h-[25rem]" />
     </main>
   );
 }
