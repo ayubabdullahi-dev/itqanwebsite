@@ -33,6 +33,8 @@ export type Service = {
   slug: string;
   title: string;
   icon: LucideIcon;
+  /** 3–6 words for the navbar mega menu. */
+  tagline: string;
   /** One line for cards. */
   summary: string;
   /** Opening paragraphs on the detail page. */
@@ -86,6 +88,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     services: [
       {
         slug: "custom-software",
+        tagline: "Built around your workflows",
         title: "Custom Software",
         icon: CodeXml,
         summary:
@@ -135,6 +138,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       },
       {
         slug: "web-development",
+        tagline: "Fast, responsive websites",
         title: "Websites & Web Apps",
         icon: Globe,
         summary:
@@ -184,6 +188,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       },
       {
         slug: "mobile-apps",
+        tagline: "Android and iOS apps",
         title: "Mobile App Development",
         icon: Smartphone,
         summary:
@@ -228,6 +233,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       },
       {
         slug: "business-systems",
+        tagline: "Run operations in one place",
         title: "ERP & Business Systems",
         icon: LayoutDashboard,
         summary:
@@ -301,6 +307,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     services: [
       {
         slug: "network-infrastructure",
+        tagline: "Cabling, Wi-Fi and networking",
         title: "Network Infrastructure",
         icon: Network,
         summary:
@@ -345,6 +352,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       },
       {
         slug: "it-security",
+        tagline: "Protect your systems and data",
         title: "IT Security",
         icon: ShieldCheck,
         summary:
@@ -389,6 +397,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       },
       {
         slug: "systems-integration",
+        tagline: "Devices that work together",
         title: "Hardware & Systems Integration",
         icon: Cpu,
         summary:
@@ -457,6 +466,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     services: [
       {
         slug: "web-hosting",
+        tagline: "Secure, fast hosting",
         title: "Web Hosting",
         icon: Server,
         summary:
@@ -501,6 +511,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       },
       {
         slug: "domains-email",
+        tagline: "Your domain, your email",
         title: "Domains & Business Email",
         icon: AtSign,
         summary:
@@ -545,6 +556,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       },
       {
         slug: "cloud-servers",
+        tagline: "Move to the cloud safely",
         title: "Cloud Servers & Migration",
         icon: CloudUpload,
         summary:
@@ -613,6 +625,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     services: [
       {
         slug: "it-consultancy",
+        tagline: "Plan the right technology",
         title: "IT Consultancy",
         icon: Lightbulb,
         summary:
@@ -652,6 +665,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       },
       {
         slug: "managed-support",
+        tagline: "IT help when you need it",
         title: "Managed IT Support",
         icon: LifeBuoy,
         summary:
@@ -691,6 +705,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       },
       {
         slug: "digital-transformation",
+        tagline: "From paper to digital",
         title: "Digital Transformation",
         icon: Rocket,
         summary:

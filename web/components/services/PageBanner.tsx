@@ -6,7 +6,7 @@ import { InverseCorner } from "@/components/services/NotchedCard";
 
 type Crumb = { label: string; href?: string };
 
-/** Fixed star positions (server-rendered, so no hydration mismatch). */
+/** Faint dot positions (server-rendered, so no hydration mismatch). */
 const STARS = [
   [6, 18], [14, 62], [22, 30], [31, 74], [38, 12], [47, 48], [55, 22],
   [63, 66], [71, 16], [78, 52], [86, 28], [93, 70], [10, 44], [68, 40],
@@ -14,7 +14,7 @@ const STARS = [
 ];
 
 /**
- * Navy night-sky banner for inner pages, with the breadcrumb sitting in a
+ * Light navy-tinted banner (98% white, 2% navy) for inner pages, with the breadcrumb sitting in a
  * white notch at the bottom (inspired by Alifyaa's services page).
  */
 export default function PageBanner({
@@ -27,15 +27,15 @@ export default function PageBanner({
   crumbs: Crumb[];
 }) {
   return (
-    <section className="relative isolate overflow-hidden bg-[linear-gradient(160deg,#0a1433_0%,#13235a_55%,#2c418f_100%)] pb-24 pt-20 text-center text-white sm:pb-28 sm:pt-24">
+    <section className="relative isolate overflow-hidden bg-[color-mix(in_oklab,#0e1b3d_2%,white)] pb-24 pt-20 text-center text-[#0e1b3d] sm:pb-28 sm:pt-24">
       {/* Glows and stars */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -left-32 -top-24 size-[30rem] rounded-full bg-[radial-gradient(closest-side,rgba(169,207,56,0.22),transparent)] blur-2xl" />
-        <div className="absolute -right-24 top-10 size-[26rem] rounded-full bg-[radial-gradient(closest-side,rgba(66,90,168,0.55),transparent)] blur-2xl" />
+        {/* Thin green glow, centred behind the title */}
+        <div className="absolute left-1/2 top-1/2 h-[22rem] w-[min(52rem,100%)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(169,207,56,0.2),transparent)] blur-2xl" />
         {STARS.map(([x, y], i) => (
           <span
             key={i}
-            className="absolute size-0.5 rounded-full bg-white/70"
+            className="absolute size-0.5 rounded-full bg-[#0e1b3d]/20"
             style={{ left: `${x}%`, top: `${y}%` }}
           />
         ))}
@@ -46,7 +46,7 @@ export default function PageBanner({
           {title}
         </h1>
         {description && (
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-white/75 sm:text-lg sm:leading-8">
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-[#0e1b3d]/70 sm:text-lg sm:leading-8">
             {description}
           </p>
         )}

@@ -5,8 +5,15 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import {
+  MobileServicesMenu,
+  ServicesMegaMenu,
+} from "@/components/ServicesMegaMenu";
+
 /** Scroll distance (px) before the bar is allowed to contract. */
 const CONTRACT_AFTER = 120;
+/** Nav height in the separated (J-Tech style) layout. Keep in sync with h-[…] below. */
+const NAV_HEIGHT = 92;
 /** Minimum scroll movement (px) in one direction before the bar reacts. */
 const SCROLL_TOLERANCE = 8;
 
@@ -28,54 +35,195 @@ function useContractingNav(
 
     mm.add(
       {
+        // Every width must match at least one condition, or GSAP skips setup.
         desktop: "(min-width: 1024px)",
-        tablet: "(min-width: 640px) and (max-width: 1023.98px)",
-        mobile: "(max-width: 639.98px)",
+        tablet: "(min-width: 768px) and (max-width: 1023.98px)",
+        mobile: "(max-width: 767.98px)",
         reduce: "(prefers-reduced-motion: reduce)",
       },
       (context) => {
-        const { desktop, tablet, reduce } = context.conditions as Record<
+        const { desktop, mobile, reduce } = context.conditions as Record<
           string,
           boolean
         >;
-        const width = desktop ? "78%" : tablet ? "92%" : "94%";
 
-        const tl = gsap
-          .timeline({
-            paused: true,
-            defaults: { duration: reduce ? 0 : 0.5, ease: "power3.out" },
-          })
-          .to(
-            bar,
-            {
-              width,
-              marginTop: 10,
-              borderRadius: desktop ? 999 : 22,
-              backgroundColor: "rgba(255,255,255,0.82)",
-              borderColor: "rgba(66,90,168,0.12)",
-              boxShadow:
-                "0 18px 40px -18px rgba(14,27,61,0.35), 0 1px 2px rgba(14,27,61,0.06)",
-            },
-            0
-          )
-          .to(nav, { height: desktop ? 64 : 60 }, 0);
+        const duration = reduce ? 0 : 0.5;
+        const ease = "power3.out";
+        const wordmark = nav.querySelector<HTMLElement>("[data-logo-text]");
+        const linksPill = nav.querySelector<HTMLElement>("[data-links-pill]");
+        const pillLook = linksPill
+          ? {
+              backgroundColor: getComputedStyle(linksPill).backgroundColor,
+              boxShadow: getComputedStyle(linksPill).boxShadow,
+            }
+          : null;
+        const barProps = "width,marginTop,borderRadius,backgroundColor,borderColor,boxShadow";
+        // Shadows share one shape so GSAP can tween between them smoothly.
+        const NO_SHADOW = "0 0px 0px 0px rgba(14,27,61,0), 0 0px 0px 0px rgba(14,27,61,0)";
+        const PILL_SHADOW =
+          "0 18px 40px -18px rgba(14,27,61,0.35), 0 1px 2px 0px rgba(14,27,61,0.06)";
+
+        /**
+         * Separated layout (J-Tech style). At the very top it's fully
+         * transparent; mid-page it gets a light frosted strip so the logo
+         * stays readable over photos and dark sections.
+         */
+        const separatedBar = (atTop: boolean) => ({
+          marginTop: 0,
+          borderRadius: 0,
+          borderColor: "rgba(66,90,168,0)",
+          backgroundColor: atTop ? "rgba(255,255,255,0)" : "rgba(255,255,255,0.78)",
+          boxShadow: atTop
+            ? NO_SHADOW
+            : "0 8px 24px -16px rgba(14,27,61,0.25), 0 1px 0px 0px rgba(14,27,61,0.06)",
+        });
+
+        /** Width of the visible nav items, optionally without the wordmark. */
+        const contentWidth = (withoutWordmark: boolean) => {
+          const items = [...nav.children].filter((el) => {
+            const style = getComputedStyle(el);
+            return style.display !== "none" && style.position !== "absolute";
+          });
+          let width = items.reduce((s, el) => s + el.getBoundingClientRect().width, 0);
+          if (withoutWordmark && wordmark) width -= wordmark.scrollWidth + 12;
+          const gaps = (items.length - 1) * (desktop ? 56 : 28);
+          return { width: width + gaps + 2 * (desktop ? 32 : 22), count: items.length };
+        };
+
+        /**
+         * The pill hugs its contents, so the contraction is clearly visible
+         * at every size and nothing can overflow. Where space is tight, the
+         * wordmark slides away (the "I" badge stays) so the pill can still
+         * shrink noticeably. Phones keep a near-full-width bar for the menu.
+         */
+        const plan = () => {
+          const max = window.innerWidth - (mobile ? 24 : 32);
+          if (mobile) return { width: max, hideWordmark: false };
+          const full = contentWidth(false).width;
+          const hideWordmark = full > window.innerWidth * 0.82;
+          const width = hideWordmark ? contentWidth(true).width : full;
+          return { width: Math.min(max, Math.ceil(width)), hideWordmark };
+        };
+
+        const contract = () => {
+          const { width, hideWordmark } = plan();
+          gsap.to(bar, {
+            width,
+            marginTop: 10,
+            borderRadius: desktop ? 999 : 22,
+            backgroundColor: "rgba(255,255,255,0.8)",
+            borderColor: "rgba(66,90,168,0.12)",
+            boxShadow: PILL_SHADOW,
+            duration,
+            ease,
+            overwrite: "auto",
+          });
+          gsap.to(nav, { height: desktop ? 64 : 60, duration, ease, overwrite: "auto" });
+          // The links' own white pill melts into the single merged pill.
+          if (linksPill) {
+            gsap.to(linksPill, {
+              backgroundColor: "rgba(255,255,255,0)",
+              boxShadow: NO_SHADOW,
+              duration,
+              ease,
+              overwrite: "auto",
+            });
+          }
+          if (wordmark && hideWordmark) {
+            gsap.to(wordmark, {
+              width: 0,
+              opacity: 0,
+              marginLeft: -12,
+              duration,
+              ease,
+              overwrite: "auto",
+            });
+          }
+        };
+
+        const expand = (atTop: boolean) => {
+          gsap.to(bar, {
+            ...separatedBar(atTop),
+            width: bar.parentElement?.clientWidth ?? window.innerWidth,
+            duration,
+            ease,
+            overwrite: "auto",
+            // Hand size back to CSS once full width, so resizing works.
+            onComplete: () => gsap.set(bar, { clearProps: "width,marginTop,borderRadius" }),
+          });
+          gsap.to(nav, {
+            height: NAV_HEIGHT,
+            duration,
+            ease,
+            overwrite: "auto",
+            onComplete: () => gsap.set(nav, { clearProps: "height" }),
+          });
+          if (linksPill && pillLook) {
+            gsap.to(linksPill, {
+              ...pillLook,
+              duration,
+              ease,
+              overwrite: "auto",
+              onComplete: () =>
+                gsap.set(linksPill, { clearProps: "backgroundColor,boxShadow" }),
+            });
+          }
+          if (wordmark) {
+            gsap.to(wordmark, {
+              width: wordmark.scrollWidth,
+              opacity: 1,
+              marginLeft: 0,
+              duration,
+              ease,
+              overwrite: "auto",
+              onComplete: () =>
+                gsap.set(wordmark, { clearProps: "width,opacity,marginLeft" }),
+            });
+          }
+        };
+
+        // Track ScrollTrigger's recalculation (documented refresh events).
+        let refreshing = false;
+        const onRefreshInit = () => {
+          refreshing = true;
+        };
+        const onRefresh = () => {
+          refreshing = false;
+        };
+        ScrollTrigger.addEventListener("refreshInit", onRefreshInit);
+        ScrollTrigger.addEventListener("refresh", onRefresh);
 
         // Only react once the page has moved a few pixels in one direction,
         // so trackpad jitter can't flip the bar back and forth.
         let lastY = window.scrollY;
         let contracted = false;
+        let atTop = true;
         const setContracted = (next: boolean) => {
           if (next === contracted) return;
           contracted = next;
-          if (next) tl.play();
-          else tl.reverse();
+          if (next) contract();
+          else expand(atTop);
+        };
+        /** While separated, fade the frosted strip in (mid-page) or out (top). */
+        const setAtTop = (next: boolean) => {
+          if (next === atTop) return;
+          atTop = next;
+          if (!contracted) {
+            gsap.to(bar, { ...separatedBar(next), duration, ease, overwrite: "auto" });
+          }
         };
 
         const trigger = ScrollTrigger.create({
           start: 0,
           end: "max",
           onUpdate: (self) => {
+            // While ScrollTrigger recalculates (e.g. on resize) it briefly
+            // reports scroll 0; ignore that so the pill doesn't pop open.
+            if (refreshing) return;
             const y = self.scroll();
+            // Order matters: settle the top/mid-page state first, so an
+            // expand triggered right after uses the right background.
+            setAtTop(y < 24);
             if (y < CONTRACT_AFTER) {
               lastY = y;
               setContracted(false);
@@ -88,9 +236,22 @@ function useContractingNav(
           },
         });
 
+        // Window resized while contracted: re-measure the pill.
+        const onResize = () => {
+          if (contracted) contract();
+        };
+        window.addEventListener("resize", onResize);
+
         return () => {
+          window.removeEventListener("resize", onResize);
+          ScrollTrigger.removeEventListener("refreshInit", onRefreshInit);
+          ScrollTrigger.removeEventListener("refresh", onRefresh);
           trigger.kill();
-          tl.kill();
+          gsap.killTweensOf([bar, nav, wordmark, linksPill]);
+          gsap.set(bar, { clearProps: barProps });
+          gsap.set(nav, { clearProps: "height" });
+          if (linksPill) gsap.set(linksPill, { clearProps: "backgroundColor,boxShadow" });
+          if (wordmark) gsap.set(wordmark, { clearProps: "width,opacity,marginLeft" });
         };
       }
     );
@@ -144,8 +305,9 @@ function RollingLabel({ text }: { text: string }) {
   );
 }
 
+// 16px links like J-Tech's; a touch smaller on mid-size screens so they fit.
 const linkStyle =
-  "rounded-full px-4 py-2.5 font-sans text-sm font-medium text-[#18181B] transition hover:bg-primary/5 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+  "rounded-full px-3.5 py-2.5 font-sans text-[0.95rem] font-medium text-[#0e1b3d] transition hover:bg-primary/5 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:px-5 lg:text-base";
 
 export default function Header() {
   const [isResourcesOpen, setIsResourcesOpen] = useState(false);
@@ -162,40 +324,57 @@ export default function Header() {
   return (
     // Fixed height = the expanded bar, so contracting never shifts the page
     // (a shifting layout makes the browser nudge the scroll and the bar shakes).
-    <header className="sticky top-0 z-50 h-[78px]">
-      {/* The bar GSAP contracts into a pill; its look matches the original header. */}
+    <header className="sticky top-0 z-50 h-[94px]">
+      {/* Transparent at the top (J-Tech style: logo, floating links pill,
+          button). GSAP merges everything into one pill on scroll down. */}
       <div
         ref={barRef}
-        className="mx-auto w-full border border-transparent border-b-primary/10 bg-white/95 shadow-sm backdrop-blur"
+        className="mx-auto w-full border border-transparent backdrop-blur-xl backdrop-saturate-[0.3]"
       >
       <nav
         ref={navRef}
         aria-label="Main navigation"
-        className="relative mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10"
+        className="relative mx-auto flex h-[92px] max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10"
       >
         <Link
           href="/"
           onClick={closeMenus}
           className="flex items-center gap-3 rounded-lg font-display focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-lg font-bold text-white shadow-sm">
+          <span className="flex size-11 items-center justify-center rounded-2xl bg-primary text-xl font-bold text-white shadow-sm lg:size-12">
             I
           </span>
-          <span className="text-xl font-bold tracking-tight text-primary">
+          {/* Wordmark can slide away inside the contracted pill when space is tight. */}
+          <span
+            data-logo-text
+            className="inline-block overflow-hidden whitespace-nowrap text-2xl font-bold tracking-tight text-primary lg:text-[1.7rem]"
+          >
             Itqaan
           </span>
         </Link>
 
-        <div className="hidden items-center gap-1 md:flex">
-          {navigationLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`${linkStyle} group/roll`}
-            >
-              <RollingLabel text={link.label} />
-            </Link>
-          ))}
+        {/* Links in their own floating white pill, like J-Tech's */}
+        <div
+          data-links-pill
+          className="hidden items-center gap-1 rounded-full bg-white p-1.5 shadow-[0_14px_34px_-14px_rgba(14,27,61,0.22),0_0_0_1px_rgba(14,27,61,0.05)] md:flex lg:px-3 lg:py-2"
+        >
+          {navigationLinks.map((link) =>
+            link.href === "/services" ? (
+              <ServicesMegaMenu
+                key={link.href}
+                linkClassName={linkStyle}
+                label={<RollingLabel text={link.label} />}
+              />
+            ) : (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`${linkStyle} group/roll`}
+              >
+                <RollingLabel text={link.label} />
+              </Link>
+            )
+          )}
 
           <div
             className="relative"
@@ -252,7 +431,7 @@ export default function Header() {
                   <Link
                     href={resource.href}
                     onClick={closeMenus}
-                    className="block rounded-xl px-4 py-3 font-sans text-sm font-medium text-[#18181B] transition hover:bg-secondary/20 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+                    className="block rounded-xl px-4 py-3 font-sans text-[0.95rem] font-medium text-[#0e1b3d] transition hover:bg-secondary/20 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     {resource.label}
                   </Link>
@@ -264,7 +443,7 @@ export default function Header() {
 
         <Link
           href="/contact"
-          className="group/roll hidden rounded-full bg-secondary px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:inline-flex"
+          className="group/roll hidden rounded-full bg-secondary px-5 py-3 text-[0.95rem] font-semibold text-white shadow-sm transition hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:inline-flex lg:px-7 lg:text-base"
         >
           <RollingLabel text="Contact Us" />
         </Link>
@@ -310,16 +489,24 @@ export default function Header() {
             className="absolute inset-x-0 top-full border-b border-stone-200 bg-white p-4 shadow-xl md:hidden"
           >
             <div className="flex flex-col gap-1">
-              {navigationLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={closeMenus}
-                  className={linkStyle}
-                >
-                  {link.label}
-                </Link>
-              ))}
+              {navigationLinks.map((link) =>
+                link.href === "/services" ? (
+                  <MobileServicesMenu
+                    key={link.href}
+                    linkClassName={linkStyle}
+                    onNavigate={closeMenus}
+                  />
+                ) : (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={closeMenus}
+                    className={linkStyle}
+                  >
+                    {link.label}
+                  </Link>
+                )
+              )}
               <button
                 type="button"
                 aria-expanded={isResourcesOpen}

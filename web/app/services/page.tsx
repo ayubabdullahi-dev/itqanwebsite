@@ -39,7 +39,7 @@ export default function ServicesPage() {
       <PageBanner
         title={
           <>
-            Our Digital <span className="text-secondary">Services</span>
+            Our Digital <span className="text-[color-mix(in_oklab,var(--color-secondary),#0e1b3d_18%)]">Services</span>
           </>
         }
         description="Technology services that help businesses, institutions and organizations grow, operate efficiently and thrive."
