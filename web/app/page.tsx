@@ -1,5 +1,6 @@
 import Hero from "@/components/Hero";
 import ServicesSection from "@/components/ServicesSection";
+import About from "@/components/About";
 import Partner from "@/components/Partner";
 
 export default function Home() {
@@ -8,6 +9,7 @@ export default function Home() {
       <Hero />
       <Partner />
       <ServicesSection />
+      <About />
     </main>
   );
 }
