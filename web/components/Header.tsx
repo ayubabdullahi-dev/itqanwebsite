@@ -9,6 +9,7 @@ import {
   MobileServicesMenu,
   ServicesMegaMenu,
 } from "@/components/ServicesMegaMenu";
+import { MobileProductsMenu, ProductsMenu } from "@/components/ProductsMenu";
 
 /** Scroll distance (px) before the bar is allowed to contract. */
 const CONTRACT_AFTER = 120;
@@ -365,6 +366,12 @@ export default function Header() {
                 linkClassName={linkStyle}
                 label={<RollingLabel text={link.label} />}
               />
+            ) : link.href === "/products" ? (
+              <ProductsMenu
+                key={link.href}
+                linkClassName={linkStyle}
+                label={<RollingLabel text={link.label} />}
+              />
             ) : (
               <Link
                 key={link.href}
@@ -507,6 +514,12 @@ export default function Header() {
               {navigationLinks.map((link) =>
                 link.href === "/services" ? (
                   <MobileServicesMenu
+                    key={link.href}
+                    linkClassName={linkStyle}
+                    onNavigate={closeMenus}
+                  />
+                ) : link.href === "/products" ? (
+                  <MobileProductsMenu
                     key={link.href}
                     linkClassName={linkStyle}
                     onNavigate={closeMenus}

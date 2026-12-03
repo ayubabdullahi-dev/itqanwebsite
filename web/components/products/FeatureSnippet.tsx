@@ -1,0 +1,151 @@
+import type { CSSProperties } from "react";
+
+import type { SnippetKind } from "@/lib/products";
+
+/**
+ * Small UI fragments drawn in code, shown beside each product feature
+ * (Stripe-style split cards). Decorative only.
+ */
+export default function FeatureSnippet({ kind, accent }: { kind: SnippetKind; accent: string }) {
+  const style = { "--accent": accent } as CSSProperties;
+  return (
+    <div aria-hidden style={style} className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-[0_24px_50px_-30px_rgba(14,27,61,0.45)] ring-1 ring-[#0e1b3d]/8">
+      {kind === "chart" && <Chart />}
+      {kind === "list" && <List />}
+      {kind === "calendar" && <Calendar />}
+      {kind === "receipt" && <ReceiptCard />}
+      {kind === "people" && <People />}
+      {kind === "stock" && <Stock />}
+    </div>
+  );
+}
+
+const Line = ({ w, dim = false }: { w: string; dim?: boolean }) => (
+  <span className={`block h-2 rounded-full ${dim ? "bg-[#0e1b3d]/10" : "bg-[#0e1b3d]/20"}`} style={{ width: w }} />
+);
+
+function Chart() {
+  const bars = [35, 52, 44, 68, 58, 80, 92];
+  return (
+    <>
+      <div className="flex items-center justify-between">
+        <Line w="40%" />
+        <span className="rounded-full bg-[var(--accent)]/15 px-2 py-0.5 text-[0.65rem] font-semibold text-[var(--accent)]">+12%</span>
+      </div>
+      <div className="mt-5 flex h-28 items-end gap-2">
+        {bars.map((h, i) => (
+          <span key={i} className="flex-1 rounded-t-md bg-[var(--accent)]" style={{ height: `${h}%`, opacity: 0.35 + i * 0.1 }} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+function List() {
+  return (
+    <div className="space-y-3">
+      {[78, 64, 86, 58].map((w, i) => (
+        <div key={i} className="flex items-center gap-3 rounded-xl bg-[#f6f8fc] p-3">
+          <span className="size-8 shrink-0 rounded-lg bg-[var(--accent)]" style={{ opacity: 0.3 + i * 0.2 }} />
+          <div className="flex-1 space-y-1.5">
+            <Line w={`${w}%`} />
+            <Line w={`${w - 25}%`} dim />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Calendar() {
+  const marked = new Set([3, 8, 9, 15, 17, 22, 24]);
+  return (
+    <>
+      <div className="flex items-center justify-between">
+        <Line w="35%" />
+        <Line w="18%" dim />
+      </div>
+      <div className="mt-4 grid grid-cols-7 gap-1.5">
+        {Array.from({ length: 28 }, (_, i) => (
+          <span
+            key={i}
+            className={`flex aspect-square items-center justify-center rounded-md text-[0.6rem] font-semibold ${
+              marked.has(i) ? "bg-[var(--accent)] text-white" : "bg-[#f6f8fc] text-[#0e1b3d]/45"
+            }`}
+          >
+            {i + 1}
+          </span>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function ReceiptCard() {
+  return (
+    <>
+      <div className="flex items-center justify-between">
+        <Line w="38%" />
+        <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-[0.65rem] font-semibold text-white">Paid</span>
+      </div>
+      <div className="mt-5 space-y-3 border-b border-dashed border-[#0e1b3d]/15 pb-4">
+        {[60, 48, 70].map((w, i) => (
+          <div key={i} className="flex items-center justify-between">
+            <Line w={`${w}%`} dim />
+            <Line w="14%" />
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 flex items-center justify-between">
+        <Line w="22%" />
+        <span className="h-3 w-20 rounded-full bg-[var(--accent)]" />
+      </div>
+    </>
+  );
+}
+
+function People() {
+  return (
+    <>
+      <Line w="40%" />
+      <div className="mt-4 grid grid-cols-3 gap-3">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className="flex flex-col items-center gap-2 rounded-xl bg-[#f6f8fc] p-3">
+            <span className="size-9 rounded-full bg-[var(--accent)]" style={{ opacity: 0.3 + (i % 3) * 0.25 }} />
+            <Line w="70%" dim />
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function Stock() {
+  return (
+    <div className="space-y-4">
+      {[
+        [82, false],
+        [46, false],
+        [14, true],
+        [64, false],
+      ].map(([level, low], i) => (
+        <div key={i}>
+          <div className="mb-1.5 flex items-center justify-between">
+            <Line w="40%" />
+            {low ? (
+              <span className="rounded-full bg-[#ff5f57]/15 px-2 py-0.5 text-[0.6rem] font-semibold text-[#d93a32]">Low</span>
+            ) : (
+              <Line w="12%" dim />
+            )}
+          </div>
+          <span className="block h-2.5 overflow-hidden rounded-full bg-[#f1f3f7]">
+            <span
+              className={`block h-full rounded-full ${low ? "bg-[#ff5f57]" : "bg-[var(--accent)]"}`}
+              style={{ width: `${level}%` }}
+            />
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
