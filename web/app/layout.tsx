@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={cn("h-full", "antialiased", inter.variable, poppins.variable, "font-sans", geist.variable)}
     >
       <body className="min-h-full flex flex-col">
-        <Tobbar />
+        {/* <Tobbar /> */}
         <Header />
         <div className="flex-1">{children}</div>
         <SiteFooter />
