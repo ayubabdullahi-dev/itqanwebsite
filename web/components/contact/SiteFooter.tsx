@@ -1,9 +1,13 @@
 import Link from "next/link";
 import { Mail, MapPin } from "lucide-react";
 
-// Products column removed until ITQAAN's products are built. To bring it back,
-// add a productLinks list and <FooterLinkGroup title="Products" …/>, and widen
-// the grid to four columns again.
+import { PRODUCTS } from "@/lib/products";
+
+/** Built from lib/products.ts, so new products appear here automatically. */
+const productLinks = [
+  ...PRODUCTS.map((p) => ({ label: p.name, href: `/products/${p.slug}` })),
+  { label: "All Products", href: "/products" },
+];
 
 const resourceLinks = [
   { label: "About", href: "/about" },
@@ -14,7 +18,7 @@ const resourceLinks = [
 export default function SiteFooter() {
   return (
     <footer className="bg-white">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.7fr_0.8fr_1fr] lg:gap-12 lg:px-10 lg:py-16">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_0.7fr_1fr] lg:gap-12 lg:px-10 lg:py-16">
         <div className="max-w-sm">
           <Link
             href="/"
@@ -34,6 +38,7 @@ export default function SiteFooter() {
           </p>
         </div>
 
+        <FooterLinkGroup title="Products" links={productLinks} />
         <FooterLinkGroup title="Resources" links={resourceLinks} />
 
         <div>
