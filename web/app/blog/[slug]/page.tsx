@@ -1,0 +1,114 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, Clock } from "lucide-react";
+
+import { Author, BlogCta, CategoryPill, PostCard } from "@/components/blog/BlogParts";
+import SkyBackdrop from "@/components/blog/SkyBackdrop";
+import RevealOnScroll from "@/components/services/RevealOnScroll";
+import ArticleBody from "@/components/ArticleBody";
+import { POSTS, getPost, readingTime, sortedPosts } from "@/lib/blog";
+
+/** Every article is generated at build time from lib/blog.ts. */
+export function generateStaticParams() {
+  return POSTS.map((post) => ({ slug: post.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/blog/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const post = getPost(slug);
+  if (!post) return { title: "Article not found | Itqaan" };
+  return { title: `${post.title} | Itqaan`, description: post.excerpt };
+}
+
+/**
+ * `params` is read inside <Suspense> so navigation between articles stays
+ * instant (Cache Components + Partial Prefetching), same as service pages.
+ */
+export default function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {
+  return (
+    <Suspense fallback={<div className="h-[28rem] bg-[color-mix(in_oklab,#0e1b3d_2%,white)]" />}>
+      <Article params={params} />
+    </Suspense>
+  );
+}
+
+async function Article({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
+  const { slug } = await params;
+  const post = getPost(slug);
+  if (!post) notFound();
+
+  const more = sortedPosts()
+    .filter((p) => p.slug !== post.slug)
+    .slice(0, 3);
+
+  return (
+    <main className="bg-white">
+      <RevealOnScroll>
+        {/* Sky header */}
+        <header className="relative isolate overflow-hidden px-5 pb-10 pt-14 text-center sm:px-8 sm:pt-20">
+          <SkyBackdrop />
+          <div className="mx-auto max-w-3xl">
+            <Link
+              href="/blog"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-[#0e1b3d] shadow-sm ring-1 ring-[#0e1b3d]/10 transition hover:ring-[#0e1b3d]/25 focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <ArrowLeft aria-hidden className="size-4" />
+              All articles
+            </Link>
+            <h1 className="mt-6 text-balance text-[2.3rem] font-semibold leading-[1.08] tracking-[-0.035em] text-[#0e1b3d] sm:text-5xl lg:text-[3.4rem]">
+              {post.title}
+            </h1>
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-[#0e1b3d]/70 sm:text-xl sm:leading-8">
+              {post.excerpt}
+            </p>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+              <Author post={post} />
+              <span className="inline-flex items-center gap-1.5 text-sm text-[#0e1b3d]/60">
+                <Clock aria-hidden className="size-4" />
+                {readingTime(post)} min read
+              </span>
+            </div>
+          </div>
+
+          <div className="relative mx-auto mt-10 max-w-5xl sm:mt-12">
+            <Image
+              src={post.cover}
+              alt={post.coverAlt}
+              placeholder="blur"
+              priority
+              sizes="(min-width: 1024px) 1024px, 100vw"
+              className="aspect-[16/9] w-full rounded-[2rem] object-cover shadow-[0_30px_70px_-35px_rgba(14,27,61,0.5)]"
+            />
+            <CategoryPill category={post.category} className="absolute right-4 top-4 sm:right-6 sm:top-6" />
+          </div>
+        </header>
+
+        {/* Body: narrow column for comfortable reading */}
+        <article className="mx-auto max-w-[42rem] px-5 pb-6 pt-8 text-[1.075rem] leading-[1.75] text-[#0e1b3d]/80 sm:px-0 sm:text-lg">
+          <ArticleBody blocks={post.body} />
+        </article>
+
+        {more.length > 0 && (
+          <section aria-labelledby="more-heading" className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 sm:pt-24">
+            <h2 id="more-heading" data-reveal className="text-2xl font-semibold tracking-[-0.03em] text-[#0e1b3d] sm:text-3xl">
+              More articles
+            </h2>
+            <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              {more.map((p) => (
+                <PostCard key={p.slug} post={p} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        <BlogCta />
+      </RevealOnScroll>
+    </main>
+  );
+}
+

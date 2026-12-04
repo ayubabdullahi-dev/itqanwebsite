@@ -9,6 +9,7 @@ import {
   MobileServicesMenu,
   ServicesMegaMenu,
 } from "@/components/ServicesMegaMenu";
+import { MobileProductsMenu, ProductsMenu } from "@/components/ProductsMenu";
 
 /** Scroll distance (px) before the bar is allowed to contract. */
 const CONTRACT_AFTER = 120;
@@ -262,7 +263,6 @@ function useContractingNav(
 
 const resourceLinks = [
   { label: "Blogs", href: "/blog" },
-  { label: "Case Studies", href: "/case-studies" },
   { label: "Help Center", href: "/help-center" },
   { label: "FAQs", href: "/faqs" },
   { label: "About", href: "/about" },
@@ -314,6 +314,7 @@ export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const resourcesTimer = useRef<number | null>(null);
   useContractingNav(barRef, navRef);
 
   function closeMenus() {
@@ -365,6 +366,12 @@ export default function Header() {
                 linkClassName={linkStyle}
                 label={<RollingLabel text={link.label} />}
               />
+            ) : link.href === "/products" ? (
+              <ProductsMenu
+                key={link.href}
+                linkClassName={linkStyle}
+                label={<RollingLabel text={link.label} />}
+              />
             ) : (
               <Link
                 key={link.href}
@@ -378,8 +385,17 @@ export default function Header() {
 
           <div
             className="relative"
-            onMouseEnter={() => setIsResourcesOpen(true)}
-            onMouseLeave={() => setIsResourcesOpen(false)}
+            onMouseEnter={() => {
+              if (resourcesTimer.current) window.clearTimeout(resourcesTimer.current);
+              setIsResourcesOpen(true);
+            }}
+            // Short delay so the menu doesn't vanish if the cursor slips.
+            onMouseLeave={() => {
+              resourcesTimer.current = window.setTimeout(
+                () => setIsResourcesOpen(false),
+                160
+              );
+            }}
             onFocus={() => setIsResourcesOpen(true)}
             onBlur={(event) => {
               const nextTarget = event.relatedTarget;
@@ -421,10 +437,15 @@ export default function Header() {
                 />
               </svg>
             </button>
+            {/* pt-4 (padding, not margin) bridges the gap to the dropdown so
+                the cursor never "leaves" on its way down. */}
+            <div
+              hidden={!isResourcesOpen}
+              className="absolute left-0 top-full pt-4"
+            >
             <ul
               id="desktop-resources-menu"
-              hidden={!isResourcesOpen}
-              className="absolute left-0 top-full mt-3 w-60 rounded-2xl border border-stone-100 bg-white p-2 shadow-xl shadow-stone-900/10"
+              className="w-60 rounded-2xl border border-stone-100 bg-white p-2 shadow-xl shadow-stone-900/10"
             >
               {resourceLinks.map((resource) => (
                 <li key={resource.href}>
@@ -438,6 +459,7 @@ export default function Header() {
                 </li>
               ))}
             </ul>
+            </div>
           </div>
         </div>
 
@@ -492,6 +514,12 @@ export default function Header() {
               {navigationLinks.map((link) =>
                 link.href === "/services" ? (
                   <MobileServicesMenu
+                    key={link.href}
+                    linkClassName={linkStyle}
+                    onNavigate={closeMenus}
+                  />
+                ) : link.href === "/products" ? (
+                  <MobileProductsMenu
                     key={link.href}
                     linkClassName={linkStyle}
                     onNavigate={closeMenus}

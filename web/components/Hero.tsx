@@ -21,9 +21,6 @@ import {
   CloudRain,
   CloudSnow,
   CloudSun,
-  CodeXml,
-  Headset,
-  Layers,
   LoaderCircle,
   MessageCircleMore,
   Moon,
@@ -36,6 +33,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import collaboration from "@/public/images/hero/collaboration.jpg";
+import teamPhoto from "@/public/images/about/team.jpg";
+import digitalTransformation from "@/public/images/blog/digital-transformation.jpg";
 import type { HeroWeather, WeatherCondition } from "@/app/api/weather/route";
 
 /* ---------- Edit hero content here ---------- */
@@ -44,11 +43,19 @@ const PRIMARY_CTA = { label: "Explore Our Services", href: "/services" };
 // { label: "Watch Our Profile", href: "<video url>" } and swap the icon for Play.
 const SECONDARY_CTA = { label: "Let's Talk", href: "/contact" };
 
-const SERVICES: { title: string; icon: LucideIcon }[] = [
-  { title: "Software Development", icon: CodeXml },
-  { title: "ICT Solutions", icon: Layers },
-  { title: "Cloud & Infrastructure", icon: Cloud },
-  { title: "Consultancy & Support", icon: Headset },
+const SHOWCASE_SLIDES = [
+  {
+    src: collaboration,
+    alt: "Technology professionals collaborating around a computer",
+  },
+  {
+    src: teamPhoto,
+    alt: "Colleagues celebrating a successful project together",
+  },
+  {
+    src: digitalTransformation,
+    alt: "Colleagues discussing a digital project around a laptop",
+  },
 ];
 /* -------------------------------------------- */
 
@@ -366,6 +373,24 @@ function AtmosphereSwitch({
 /* ================= Showcase photo ================= */
 
 function ShowcasePhoto() {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const interval = window.setInterval(() => {
+        setActiveSlide((current) => (current + 1) % SHOWCASE_SLIDES.length);
+      }, 6000);
+
+      return () => window.clearInterval(interval);
+    });
+
+    return () => media.revert();
+  }, [paused]);
+
   return (
     <div
       data-reveal="photo"
@@ -378,43 +403,82 @@ function ShowcasePhoto() {
         data-hero-photo
         className="relative origin-top rounded-[1.75rem] bg-white/55 p-2 shadow-[0_40px_80px_-30px_rgba(14,27,61,0.45)] ring-1 ring-white/80 backdrop-blur-sm will-change-transform motion-safe:[transform:rotateX(14deg)_scale(0.9)_translateY(-2%)] sm:p-2.5"
       >
-        <div className="relative overflow-hidden rounded-[1.35rem]">
-          <Image
-            src={collaboration}
-            alt="Two ITQAAN team members collaborating on code at a laptop"
-            placeholder="blur"
-            sizes="(min-width: 1280px) 1152px, 100vw"
-            className="aspect-[4/3] w-full object-cover object-[50%_40%] sm:aspect-[16/8.5]"
-          />
+        <div
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="ITQAAN team and technology showcase"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={(event) => {
+            if (!event.currentTarget.contains(document.activeElement)) {
+              setPaused(false);
+            }
+          }}
+          onFocusCapture={() => setPaused(true)}
+          onBlurCapture={(event) => {
+            const nextTarget = event.relatedTarget;
+            if (
+              !(nextTarget instanceof Node) ||
+              !event.currentTarget.contains(nextTarget)
+            ) {
+              setPaused(false);
+            }
+          }}
+          className="relative overflow-hidden rounded-[1.35rem]"
+        >
+          <div className="relative aspect-[4/3] w-full sm:aspect-[16/8.5]">
+            {SHOWCASE_SLIDES.map((slide, index) => (
+              <Image
+                key={slide.alt}
+                src={slide.src}
+                alt={activeSlide === index ? slide.alt : ""}
+                aria-hidden={activeSlide !== index}
+                fill
+                priority={index === 0}
+                placeholder="blur"
+                sizes="(min-width: 1280px) 1152px, 100vw"
+                className={cn(
+                  "object-cover object-[50%_40%] transition-[opacity,transform] duration-1000 ease-in-out motion-reduce:transition-none",
+                  activeSlide === index
+                    ? "scale-100 opacity-100"
+                    : "scale-[1.035] opacity-0"
+                )}
+              />
+            ))}
+          </div>
           <div
             aria-hidden
             className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-1/2 bg-linear-to-t from-[#0e1b3d]/55 to-transparent sm:block"
           />
+          <div
+            role="group"
+            aria-label="Choose a showcase image"
+            className="absolute inset-x-0 bottom-2.5 flex justify-center"
+          >
+            <div className="flex items-center gap-1.5 rounded-full border border-white/35 bg-[#0e1b3d]/25 px-2.5 py-2 shadow-lg backdrop-blur-md">
+              {SHOWCASE_SLIDES.map((slide, index) => (
+                <button
+                  key={slide.alt}
+                  type="button"
+                  aria-label={`Show image ${index + 1} of ${SHOWCASE_SLIDES.length}`}
+                  aria-pressed={activeSlide === index}
+                  onClick={() => setActiveSlide(index)}
+                  className="group flex size-5 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e1b3d]/40"
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "h-2 rounded-full transition-all duration-300",
+                      activeSlide === index
+                        ? "w-5 bg-secondary shadow-[0_0_10px_rgba(169,207,56,0.55)]"
+                        : "w-2 bg-white/75 group-hover:bg-white"
+                    )}
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        {/* Below the photo on phones, overlaid on its lower edge from sm up. */}
-        <ul
-            aria-label="Our core services"
-            className="mt-2 flex flex-wrap justify-center gap-1.5 pb-1 sm:absolute sm:inset-x-8 sm:bottom-8 sm:mt-0 sm:gap-3 sm:pb-0"
-          >
-            {SERVICES.map(({ title, icon: Icon }) => (
-              <li
-                key={title}
-                data-chip
-                className={cn(
-                  "inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold shadow-sm ring-1 ring-[#0e1b3d]/5 backdrop-blur sm:px-4 sm:py-2 sm:text-sm sm:ring-0",
-                  NAVY
-                )}
-              >
-                <Icon
-                  aria-hidden
-                  className="size-4 text-[color-mix(in_oklab,var(--color-secondary),#0e1b3d_15%)]"
-                  strokeWidth={2}
-                />
-                {title}
-              </li>
-            ))}
-          </ul>
       </div>
     </div>
   );
