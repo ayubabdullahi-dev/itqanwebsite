@@ -88,7 +88,7 @@ export default function Partner() {
             Sample names for design preview.
           </p>
 
-          <div className="relative mt-8 space-y-4 py-2 before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(ellipse_at_center,rgba(255,69,100,0.07),transparent_68%)]">
+          <div className="relative mt-8 space-y-4 py-2 before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(ellipse_at_center,rgba(169,207,56,0.2),transparent_68%)]">
             {PARTNER_ROWS.map((partners, rowIndex) => {
               const isStatic = reduceMotion;
               const copies = isStatic ? [0] : [0, 1];
