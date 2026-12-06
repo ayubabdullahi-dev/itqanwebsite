@@ -1,6 +1,6 @@
 /**
  * Brand identity used by the logo and metadata. Colours are NOT here: they
- * live only in app/theme/brand.css (and later in Brand Identity Settings).
+ * live in app/theme/brand.css (defaults) and Admin → Brand identity.
  */
 export const BRAND = {
   /** Wordmark shown next to the mark. */

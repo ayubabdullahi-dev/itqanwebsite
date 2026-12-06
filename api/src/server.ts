@@ -21,7 +21,7 @@ try {
 }
 
 const logger = createLogger(env);
-const prisma = env.DATABASE_URL ? createPrisma(env.DATABASE_URL) : null;
+const prisma = env.DATABASE_URL ? createPrisma(env.DATABASE_URL, { poolMax: env.DATABASE_POOL_MAX }) : null;
 if (!prisma) logger.warn("DATABASE_URL is not set: running without a database (health reports not_configured)");
 
 const app = createApp({ env, logger, db: prisma });

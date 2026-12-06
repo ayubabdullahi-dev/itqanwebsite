@@ -27,6 +27,11 @@ const envSchema = z
       .regex(/^postgres(ql)?:\/\//, "must be a postgres:// or postgresql:// connection string")
       .optional(),
     /** Comma-separated browser origins allowed to call the API (website, admin). */
+    /**
+     * Most database connections the API opens (default: the driver's 10). Set 1
+     * for the local `prisma dev` server, which handles one connection at a time.
+     */
+    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).optional(),
     CORS_ORIGINS: origins.default(["http://localhost:3000"]),
     LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
     /** Number of reverse proxies in front of the API (for correct client IPs). */

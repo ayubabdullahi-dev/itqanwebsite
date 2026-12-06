@@ -47,7 +47,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: "Settings",
     items: [
-      { label: "Brand identity", href: "/admin/brand", icon: Palette, roles: ["ADMIN"], phase: 5, description: "Logo and the three brand colours" },
+      { label: "Brand identity", href: "/admin/brand", icon: Palette, roles: ["ADMIN"], description: "Logo and the three brand colours" },
     ],
   },
 ];

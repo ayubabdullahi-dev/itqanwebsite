@@ -5,12 +5,16 @@ import express, { type Express } from "express";
 import helmet from "helmet";
 import { pinoHttp } from "pino-http";
 
+import { defaultBrandSettings } from "@itqaan/shared";
+
 import type { Env } from "./config/env.js";
 import type { Logger } from "./lib/logger.js";
 import { AuthService } from "./auth/auth.service.js";
 import { authRouter } from "./auth/auth.routes.js";
 import type { PrismaClient } from "./lib/prisma.js";
 import { HttpError } from "./lib/http-error.js";
+import { adminBrandRouter, publicBrandRouter } from "./brand/brand.routes.js";
+import { BrandService } from "./brand/brand.service.js";
 import { mediaRouter } from "./media/media.routes.js";
 import { MediaService } from "./media/media.service.js";
 import { IMMUTABLE_CACHE, LocalStorage, createStorage, type MediaStorage } from "./media/storage.js";
@@ -84,8 +88,13 @@ export function createApp({ env, logger, db, storage = createStorage(env) }: App
   app.use("/api", healthRouter({ env, db, version: VERSION }));
   if (db) {
     app.use("/api/auth", authRouter({ service: new AuthService(db, env, logger), db, env }));
-    app.use("/api/admin/media", mediaRouter({ service: new MediaService(db, storage, logger), db, env }));
+    const brand = new BrandService(db, logger);
+    app.use("/api/brand", publicBrandRouter({ service: brand }));
+    app.use("/api/admin/brand", adminBrandRouter({ service: brand, db, env }));
+    app.use("/api/admin/media", mediaRouter({ service: new MediaService(db, storage, logger, [brand.usageCheck]), db, env }));
   } else {
+    // The website still gets the approved default brand without a database.
+    app.get("/api/brand", (_req, res) => void res.json(defaultBrandSettings()));
     app.use(["/api/auth", "/api/admin"], () => {
       throw new HttpError(503, "database_not_configured", "This is unavailable: the database is not configured");
     });

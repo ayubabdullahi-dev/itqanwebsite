@@ -31,6 +31,7 @@ Without `DATABASE_URL` the API still runs; `/api/health` reports
 |---|---|---|
 | `NODE_ENV` | `development` | `production` requires `DATABASE_URL`, https origins and Supabase storage |
 | `PORT` / `HOST` | `4000` / `0.0.0.0` | |
+| `DATABASE_POOL_MAX` | driver default (10) | Set `1` for the local `prisma dev` server |
 | `DATABASE_URL` | none | Neon connection string (`postgresql://…?sslmode=require`) |
 | `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated website and admin origins |
 | `LOG_LEVEL` | `info` | `debug` locally |
@@ -114,6 +115,20 @@ Endpoints (signed-in ADMIN or EDITOR; logos ADMIN only):
 4. On the website set `MEDIA_PUBLIC_BASE_URL` to the bucket's public address, `https://abcdefgh.supabase.co/storage/v1/object/public/itqaan-media`, so Next.js may optimise those images.
 
 The database stays on Neon; Supabase is used for file storage only.
+
+## Brand identity (Phase 5)
+
+| Method | Path | Who | |
+|---|---|---|---|
+| `GET` | `/api/brand` | public | Colours, readable text colours and logos for the website |
+| `GET` | `/api/admin/brand` | ADMIN | Same, for the settings page |
+| `PUT` | `/api/admin/brand` | ADMIN | `{ colors: { primary, secondary, accent }, logoId, logoDarkId }` |
+
+- One `brand_settings` row (id 1, enforced by the database). Until it exists, the approved defaults apply (`BRAND_COLOR_DEFAULTS`).
+- Colours must be `#RRGGBB` (checked by the API and by a database constraint). Text on each colour is computed: white or ink, whichever reads better.
+- Logos are media-library images uploaded as logos (PNG or WebP, kept to 1200 px). A logo in use can't be deleted from the media library.
+- Without a database, `GET /api/brand` still answers with the defaults.
+- The website caches these settings and refreshes them the moment an administrator saves, with no redeploy.
 
 ## Conventions
 

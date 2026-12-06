@@ -49,6 +49,7 @@ model User {
 
   refreshTokens RefreshToken[]
   uploads       Media[]
+  brandUpdates  BrandSettings[]
 
   @@map("users")
 }
@@ -110,7 +111,30 @@ model Media {
 
   uploadedBy User? @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
 
+  brandLogoFor     BrandSettings[] @relation("BrandLogo")
+  brandLogoDarkFor BrandSettings[] @relation("BrandLogoDark")
+
   @@index([createdAt])
   @@index([purpose])
   @@map("media")
+}
+
+/// Brand identity (Phase 5): a single row, id 1. Until an administrator saves,
+/// the approved defaults (BRAND_COLOR_DEFAULTS) apply and no row exists.
+model BrandSettings {
+  id             Int      @id @default(1)
+  primaryColor   String   @db.VarChar(7)
+  secondaryColor String   @db.VarChar(7)
+  accentColor    String   @db.VarChar(7)
+  /// Logos come from the media library (purpose LOGO). A logo in use cannot be
+  /// deleted there; SetNull is only a safety net.
+  logoId         String?
+  logo           Media?   @relation("BrandLogo", fields: [logoId], references: [id], onDelete: SetNull)
+  logoDarkId     String?
+  logoDark       Media?   @relation("BrandLogoDark", fields: [logoDarkId], references: [id], onDelete: SetNull)
+  updatedAt      DateTime @updatedAt
+  updatedById    String?
+  updatedBy      User?    @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@map("brand_settings")
 }

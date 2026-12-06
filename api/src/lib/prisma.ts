@@ -9,8 +9,8 @@ export { PrismaClient };
  * driver adapter; `@prisma/adapter-pg` uses node-postgres over TCP, which suits
  * a long-running Express server (Neon's pooled connection string works too).
  */
-export function createPrisma(connectionString: string): PrismaClient {
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+export function createPrisma(connectionString: string, { poolMax }: { poolMax?: number } = {}): PrismaClient {
+  return new PrismaClient({ adapter: new PrismaPg({ connectionString, ...(poolMax ? { max: poolMax } : {}) }) });
 }
 
 /** The small slice of the client the health check needs (easy to fake in tests). */
