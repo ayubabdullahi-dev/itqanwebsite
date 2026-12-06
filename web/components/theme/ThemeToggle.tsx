@@ -54,7 +54,14 @@ function useThemePreference() {
  * Compact single-button switch for tight spaces (the site header). Each click
  * moves to the next option: Light → Dark → System.
  */
-export function ThemeToggleButton({ className }: { className?: string }) {
+export function ThemeToggleButton({
+  className,
+  onChange,
+}: {
+  className?: string;
+  /** Called after a change, e.g. to save it to the signed-in account. */
+  onChange?: (preference: ThemePreference) => void;
+}) {
   const preference = useThemePreference();
   const index = OPTIONS.findIndex((o) => o.value === preference);
   const current = OPTIONS[index] ?? OPTIONS[0];
@@ -63,7 +70,10 @@ export function ThemeToggleButton({ className }: { className?: string }) {
   return (
     <button
       type="button"
-      onClick={() => setThemePreference(next.value)}
+      onClick={() => {
+        setThemePreference(next.value);
+        onChange?.(next.value);
+      }}
       aria-label={`Theme: ${current.label}. Switch to ${next.label}`}
       title={`Theme: ${current.label}`}
       className={cn(
@@ -81,7 +91,13 @@ export function ThemeToggleButton({ className }: { className?: string }) {
  * dashboard. Three toggle buttons (aria-pressed), so the current choice is
  * always visible and every option is reachable with Tab.
  */
-export default function ThemeToggle({ className }: { className?: string }) {
+export default function ThemeToggle({
+  className,
+  onChange,
+}: {
+  className?: string;
+  onChange?: (preference: ThemePreference) => void;
+}) {
   const preference = useThemePreference();
 
   return (
@@ -99,7 +115,10 @@ export default function ThemeToggle({ className }: { className?: string }) {
             aria-pressed={active}
             aria-label={`${label} theme`}
             title={`${label} theme`}
-            onClick={() => setThemePreference(value)}
+            onClick={() => {
+              setThemePreference(value);
+              onChange?.(value);
+            }}
             className={cn(
               "flex size-8 items-center justify-center rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
               active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"

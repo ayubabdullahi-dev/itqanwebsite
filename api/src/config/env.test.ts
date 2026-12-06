@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { EnvError, loadEnv } from "./env.js";
 
+const SECRET = { JWT_SECRET: "x".repeat(40) };
+
 describe("loadEnv", () => {
   it("applies safe defaults for local development", () => {
-    const env = loadEnv({});
+    const env = loadEnv({ ...SECRET });
     expect(env).toMatchObject({
       NODE_ENV: "development",
       PORT: 4000,
@@ -16,17 +18,17 @@ describe("loadEnv", () => {
   });
 
   it("treats empty values as unset", () => {
-    expect(loadEnv({ DATABASE_URL: "", PORT: "" }).PORT).toBe(4000);
+    expect(loadEnv({ ...SECRET, DATABASE_URL: "", PORT: "" }).PORT).toBe(4000);
   });
 
   it("parses a comma-separated origin list and trims trailing slashes", () => {
-    const env = loadEnv({ CORS_ORIGINS: " https://itqanict.com/ , https://admin.itqanict.com " });
+    const env = loadEnv({ ...SECRET, CORS_ORIGINS: " https://itqanict.com/ , https://admin.itqanict.com " });
     expect(env.CORS_ORIGINS).toEqual(["https://itqanict.com", "https://admin.itqanict.com"]);
   });
 
   it("rejects a non-Postgres database URL without echoing it", () => {
     try {
-      loadEnv({ DATABASE_URL: "mysql://user:secret@host/db" });
+      loadEnv({ ...SECRET, DATABASE_URL: "mysql://user:secret@host/db" });
       expect.unreachable();
     } catch (error) {
       expect(error).toBeInstanceOf(EnvError);
@@ -36,18 +38,27 @@ describe("loadEnv", () => {
   });
 
   it("requires a database and https origins in production", () => {
-    expect(() => loadEnv({ NODE_ENV: "production", CORS_ORIGINS: "http://itqanict.com" })).toThrowError(
+    expect(() => loadEnv({ ...SECRET, NODE_ENV: "production", CORS_ORIGINS: "http://itqanict.com" })).toThrowError(
       /DATABASE_URL: is required in production[\s\S]*CORS_ORIGINS: must use https/
     );
   });
 
   it("accepts a complete production configuration", () => {
     const env = loadEnv({
+      ...SECRET,
       NODE_ENV: "production",
       DATABASE_URL: "postgresql://user:pass@ep-example.neon.tech/itqaan?sslmode=require",
       CORS_ORIGINS: "https://itqanict.com",
       TRUST_PROXY: "1",
     });
     expect(env.TRUST_PROXY).toBe(1);
+  });
+
+  it("requires a long JWT secret and applies token lifetimes", () => {
+    expect(() => loadEnv({})).toThrowError(/JWT_SECRET/);
+    expect(() => loadEnv({ JWT_SECRET: "too-short" })).toThrowError(/at least 32 characters/);
+    const env = loadEnv({ ...SECRET });
+    expect(env.ACCESS_TOKEN_TTL_SECONDS).toBe(900);
+    expect(env.REFRESH_TOKEN_TTL_DAYS).toBe(30);
   });
 });

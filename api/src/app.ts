@@ -7,7 +7,10 @@ import { pinoHttp } from "pino-http";
 
 import type { Env } from "./config/env.js";
 import type { Logger } from "./lib/logger.js";
-import type { DatabaseProbe } from "./lib/prisma.js";
+import { AuthService } from "./auth/auth.service.js";
+import { authRouter } from "./auth/auth.routes.js";
+import type { PrismaClient } from "./lib/prisma.js";
+import { HttpError } from "./lib/http-error.js";
 import { errorHandler, notFound } from "./middleware/error-handler.js";
 import { originGuard } from "./middleware/origin.js";
 import { healthRouter } from "./routes/health.js";
@@ -21,7 +24,7 @@ export type AppDeps = {
   env: Env;
   logger: Logger;
   /** null until DATABASE_URL is configured. */
-  db: DatabaseProbe | null;
+  db: PrismaClient | null;
 };
 
 /**
@@ -56,6 +59,13 @@ export function createApp({ env, logger, db }: AppDeps): Express {
   app.use(express.json({ limit: env.JSON_BODY_LIMIT }));
 
   app.use("/api", healthRouter({ env, db, version: VERSION }));
+  if (db) {
+    app.use("/api/auth", authRouter({ service: new AuthService(db, env, logger), db, env }));
+  } else {
+    app.use("/api/auth", () => {
+      throw new HttpError(503, "database_not_configured", "Sign-in is unavailable: the database is not configured");
+    });
+  }
 
   app.use(notFound);
   app.use(errorHandler);

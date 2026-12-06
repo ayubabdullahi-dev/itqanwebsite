@@ -3,8 +3,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { BRAND_COLOR_DEFAULTS, INK } from "./brand.js";
-import { WCAG_AA, contrastRatio, hexColorSchema, readableForeground, relativeLuminance } from "./color.js";
+import { BRAND_COLOR_DEFAULTS, INK } from "./brand.ts";
+import { WCAG_AA, contrastRatio, hexColorSchema, readableForeground, relativeLuminance } from "./color.ts";
 
 describe("hexColorSchema", () => {
   it("accepts #RRGGBB in any case and normalises to upper case", () => {

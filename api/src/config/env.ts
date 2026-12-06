@@ -32,6 +32,11 @@ const envSchema = z
     /** Number of reverse proxies in front of the API (for correct client IPs). */
     TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0),
     JSON_BODY_LIMIT: z.string().regex(/^\d+(b|kb|mb)$/).default("100kb"),
+    /** Secret for signing access tokens (HS256). At least 32 random characters. */
+    JWT_SECRET: z.string().min(32, "must be at least 32 characters (generate one with: openssl rand -base64 48)"),
+    /** Access tokens are short-lived; sessions continue via refresh tokens. */
+    ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
+    REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== "production") return;

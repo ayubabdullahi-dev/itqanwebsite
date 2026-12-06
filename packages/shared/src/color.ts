@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { INK } from "./brand.js";
+import { INK } from "./brand.ts";
 
 /** `#RRGGBB`, case-insensitive on input, stored upper-case. */
 export const HEX_COLOR_PATTERN = /^#[0-9A-Fa-f]{6}$/;

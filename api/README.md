@@ -40,6 +40,47 @@ Without `DATABASE_URL` the API still runs; `/api/health` reports
 Invalid configuration stops the server at startup with a list of problems
 (variable names only, never values).
 
+## Staff sign-in (Phase 3)
+
+| Endpoint | Auth | Purpose |
+|---|---|---|
+| `POST /api/auth/login` | – | `{ email, password }` → session (user + access and refresh tokens) |
+| `POST /api/auth/refresh` | – | `{ refreshToken }` → new session (the old refresh token stops working) |
+| `POST /api/auth/logout` | – | `{ refreshToken }` → 204, ends that session |
+| `POST /api/auth/logout-all` | Bearer | Ends every session of the user, immediately |
+| `GET /api/auth/me` | Bearer | Current user |
+| `PATCH /api/auth/me` | Bearer | `{ themePreference: "LIGHT" \| "DARK" \| "SYSTEM" }` |
+
+- **Passwords:** bcrypt (cost 12), at least 12 characters.
+  - Wrong passwords and unknown emails get the same answer and take the same time.
+  - 5 wrong passwords lock the account for 15 minutes.
+  - Sign-in is also rate-limited per IP and email.
+- **Access tokens:** JWT (HS256), 15 minutes. Every request re-checks the user, so disabling an account, changing a role or "sign out everywhere" applies at once.
+- **Refresh tokens:**
+  - Random 256-bit tokens, stored only as SHA-256 hashes.
+  - They rotate on every use.
+  - Replaying an old one (after a 20-second grace for parallel requests) revokes the whole session.
+- **Roles:** `requireAuth` then `requireRole("ADMIN")`. Roles come from the database, not the token.
+
+**Create the first administrator** (there is no public sign-up):
+
+```bash
+npm run user:create -w @itqaan/api -- --email you@itqanict.com --name "Your Name"            # ADMIN
+npm run user:create -w @itqaan/api -- --email editor@itqanict.com --name "Editor" --role EDITOR
+npm run user:create -w @itqaan/api -- --email you@itqanict.com --reset-password             # also signs them out everywhere
+```
+
+The password is prompted (hidden), or taken from `ITQAAN_USER_PASSWORD`. It is never accepted as an argument.
+
+**Database migrations:**
+- `npm run db:migrate -w @itqaan/api` creates and applies a migration in development.
+- `npm run db:deploy -w @itqaan/api` applies pending migrations (production and CI).
+
+**Tests:**
+- The integration tests use `TEST_DATABASE_URL` only, and wipe it.
+- They refuse to run if it equals `DATABASE_URL`, or if it contains any account outside `@itqaan.test`.
+- With a local `prisma dev` server, use a **separate instance** for tests: that server ignores the database name in the URL.
+
 ## Conventions
 
 - **Errors:** every error response is `{ "error": { "code", "message", "details?" } }`

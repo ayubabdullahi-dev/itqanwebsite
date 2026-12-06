@@ -1,3 +1,4 @@
-export * from "./api.js";
-export * from "./brand.js";
-export * from "./color.js";
+export * from "./api.ts";
+export * from "./auth.ts";
+export * from "./brand.ts";
+export * from "./color.ts";

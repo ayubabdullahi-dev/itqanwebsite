@@ -6,15 +6,19 @@ import { z } from "zod";
 import { createApp } from "./app.js";
 import { loadEnv } from "./config/env.js";
 import { createLogger } from "./lib/logger.js";
-import type { DatabaseProbe } from "./lib/prisma.js";
+import type { PrismaClient } from "./lib/prisma.js";
 import { errorHandler } from "./middleware/error-handler.js";
 import { validate, validated } from "./middleware/validate.js";
 
-const env = loadEnv({ NODE_ENV: "test", CORS_ORIGINS: "http://localhost:3000,https://admin.example.com" });
+const env = loadEnv({
+  NODE_ENV: "test",
+  CORS_ORIGINS: "http://localhost:3000,https://admin.example.com",
+  JWT_SECRET: "test-secret-test-secret-test-secret-1234",
+});
 const logger = createLogger(env);
-const fakeDb = (ok: boolean): DatabaseProbe =>
-  ({ $queryRaw: () => (ok ? Promise.resolve([{ "?column?": 1 }]) : Promise.reject(new Error("down"))) }) as unknown as DatabaseProbe;
-const app = (db: DatabaseProbe | null = null) => createApp({ env, logger, db });
+const fakeDb = (ok: boolean): PrismaClient =>
+  ({ $queryRaw: () => (ok ? Promise.resolve([{ "?column?": 1 }]) : Promise.reject(new Error("down"))) }) as unknown as PrismaClient;
+const app = (db: PrismaClient | null = null) => createApp({ env, logger, db });
 
 describe("GET /api/health", () => {
   it("is ok without a database configured", async () => {

@@ -1,8 +1,7 @@
 // ITQAAN database schema (PostgreSQL on Neon).
 //
-// Models are added phase by phase (see docs/PHASE_0_PROJECT_DISCOVERY.md §9):
-// Phase 3 adds User and RefreshToken, Phase 4 Media, Phase 5 BrandSettings,
-// and so on. Phase 2 only sets up the client and the connection.
+// Models are added phase by phase (see docs/PHASE_0_PROJECT_DISCOVERY.md §9).
+// Phase 3: staff accounts and sessions.
 
 generator client {
   provider     = "prisma-client"
@@ -12,4 +11,65 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+/// ADMIN: everything, including users and brand settings.
+/// EDITOR: content modules (products, blog, media).
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+enum ThemePreference {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+/// A staff member who can sign in to the admin dashboard.
+model User {
+  id              String          @id @default(cuid())
+  name            String
+  /// Always stored lower-case and trimmed.
+  email           String          @unique
+  /// bcrypt hash (cost 12). Never returned by the API.
+  passwordHash    String
+  role            Role            @default(EDITOR)
+  isActive        Boolean         @default(true)
+  themePreference ThemePreference @default(SYSTEM)
+  /// Incremented to invalidate every access token at once (sign out everywhere,
+  /// role change, deactivation).
+  tokenVersion    Int             @default(0)
+  /// Consecutive failed sign-ins; reset on success.
+  failedLogins    Int             @default(0)
+  lockedUntil     DateTime?
+  lastLoginAt     DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  refreshTokens RefreshToken[]
+
+  @@map("users")
+}
+
+/// A refresh token, stored only as a SHA-256 hash. Tokens rotate on every use;
+/// all tokens descended from one sign-in share a familyId, so reuse of an old
+/// (already rotated) token revokes the whole family.
+model RefreshToken {
+  id           String    @id @default(cuid())
+  userId       String
+  tokenHash    String    @unique
+  familyId     String
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById String?
+  userAgent    String?
+  ipAddress    String?
+  createdAt    DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
 }
