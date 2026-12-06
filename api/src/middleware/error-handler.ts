@@ -53,6 +53,16 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, next) 
     return send(res, 415, { code: "unsupported_media_type", message: "Unsupported request encoding" });
   }
 
+  // Standard HTTP errors from Express components (e.g. the static file server's
+  // 404 for a missing media file) keep their 4xx status.
+  const status = typeof parser?.status === "number" ? parser.status : undefined;
+  if (status && status >= 400 && status < 500) {
+    return send(res, status, {
+      code: status === 404 ? "not_found" : "bad_request",
+      message: status === 404 ? "Not found" : "The request could not be processed",
+    });
+  }
+
   req.log?.error({ err }, "Unhandled error");
   send(res, 500, { code: "internal_error", message: "Something went wrong. Please try again." });
 };

@@ -29,13 +29,17 @@ Without `DATABASE_URL` the API still runs; `/api/health` reports
 
 | Variable | Default | Notes |
 |---|---|---|
-| `NODE_ENV` | `development` | `production` requires `DATABASE_URL` and https origins |
+| `NODE_ENV` | `development` | `production` requires `DATABASE_URL`, https origins and S3 storage |
 | `PORT` / `HOST` | `4000` / `0.0.0.0` | |
 | `DATABASE_URL` | none | Neon connection string (`postgresql://…?sslmode=require`) |
 | `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated website and admin origins |
 | `LOG_LEVEL` | `info` | `debug` locally |
 | `TRUST_PROXY` | `0` | Number of proxies in front of the API |
 | `JSON_BODY_LIMIT` | `100kb` | |
+| `STORAGE_DRIVER` | `local` | `local` (development) or `s3` |
+| `LOCAL_STORAGE_DIR` | `storage` | Local driver folder (git-ignored) |
+| `AWS_REGION` / `S3_BUCKET` | none | Required for `s3` |
+| `MEDIA_PUBLIC_BASE_URL` | API address | Where files are read from: bucket URL or CloudFront domain. Required for `s3` |
 
 Invalid configuration stops the server at startup with a list of problems
 (variable names only, never values).
@@ -80,6 +84,33 @@ The password is prompted (hidden), or taken from `ITQAAN_USER_PASSWORD`. It is n
 - The integration tests use `TEST_DATABASE_URL` only, and wipe it.
 - They refuse to run if it equals `DATABASE_URL`, or if it contains any account outside `@itqaan.test`.
 - With a local `prisma dev` server, use a **separate instance** for tests: that server ignores the database name in the URL.
+
+## Media library (Phase 4)
+
+Endpoints (signed-in ADMIN or EDITOR; logos ADMIN only):
+
+| Method | Path | |
+|---|---|---|
+| `POST` | `/api/admin/media` | multipart: `file`, optional `altText`, `purpose` (`CONTENT`/`LOGO`) |
+| `GET` | `/api/admin/media` | `page`, `pageSize` (≤100), `search`, `purpose` |
+| `GET` | `/api/admin/media/:id` | item and where it is used |
+| `PATCH` | `/api/admin/media/:id` | `{ altText }` |
+| `DELETE` | `/api/admin/media/:id` | 409 while in use |
+
+**Every upload is checked and re-encoded:**
+- The real file type is read from its content (the name and browser type are ignored).
+- Content images: JPEG, PNG, WebP or AVIF up to 10 MB. Logos: PNG or WebP up to 1 MB.
+- SVG, GIF and anything else are refused.
+- Metadata (GPS location, camera details) is stripped; photos are rotated upright.
+- Images are scaled to at most 2560 px on the longest side; AVIF is stored as WebP.
+- A tiny blur preview is saved for loading placeholders.
+- Files get random names under `media/YYYY/MM/` and are never overwritten, so they are cached for a year.
+
+**AWS S3 setup (production):**
+1. Create a bucket in the chosen region and keep **Block Public Access** on for ACLs (the API never sets ACLs).
+2. Make only `media/*` readable: preferably through CloudFront with Origin Access Control, or a bucket policy allowing `s3:GetObject` on `arn:aws:s3:::<bucket>/media/*`.
+3. Give the API an IAM role (or user) allowed only `s3:PutObject` and `s3:DeleteObject` on `arn:aws:s3:::<bucket>/media/*`.
+4. Set `STORAGE_DRIVER=s3`, `AWS_REGION`, `S3_BUCKET` and `MEDIA_PUBLIC_BASE_URL`. Set the same `MEDIA_PUBLIC_BASE_URL` on the website so Next.js may optimise those images.
 
 ## Conventions
 

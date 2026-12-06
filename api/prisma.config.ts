@@ -16,5 +16,8 @@ export default defineConfig({
   // without a database, so a missing URL is allowed here.
   datasource: {
     url: process.env["DATABASE_URL"],
+    // Only needed by `migrate dev` when the server can't create a temporary
+    // database itself (e.g. the local prisma dev server). Not used in production.
+    shadowDatabaseUrl: process.env["SHADOW_DATABASE_URL"],
   },
 });

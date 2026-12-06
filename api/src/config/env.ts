@@ -37,9 +37,28 @@ const envSchema = z
     /** Access tokens are short-lived; sessions continue via refresh tokens. */
     ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
+    /** Where uploaded images are kept: AWS S3 (production) or local disk (development). */
+    STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
+    /** Local driver: folder for files, relative to the API's working directory. */
+    LOCAL_STORAGE_DIR: z.string().default("storage"),
+    /**
+     * Public address in front of stored files, e.g. https://<bucket>.s3.<region>.amazonaws.com
+     * or a CloudFront domain. Local driver default: this API (http://localhost:PORT).
+     */
+    MEDIA_PUBLIC_BASE_URL: z.url({ protocol: /^https?$/ }).optional(),
+    AWS_REGION: z.string().optional(),
+    S3_BUCKET: z.string().optional(),
   })
   .superRefine((env, ctx) => {
+    if (env.STORAGE_DRIVER === "s3") {
+      for (const key of ["AWS_REGION", "S3_BUCKET", "MEDIA_PUBLIC_BASE_URL"] as const) {
+        if (!env[key]) ctx.addIssue({ code: "custom", path: [key], message: "is required when STORAGE_DRIVER=s3" });
+      }
+    }
     if (env.NODE_ENV !== "production") return;
+    if (env.STORAGE_DRIVER !== "s3") {
+      ctx.addIssue({ code: "custom", path: ["STORAGE_DRIVER"], message: "must be s3 in production (local disk is for development)" });
+    }
     if (!env.DATABASE_URL) {
       ctx.addIssue({ code: "custom", path: ["DATABASE_URL"], message: "is required in production" });
     }

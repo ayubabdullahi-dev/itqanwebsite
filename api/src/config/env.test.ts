@@ -50,6 +50,10 @@ describe("loadEnv", () => {
       DATABASE_URL: "postgresql://user:pass@ep-example.neon.tech/itqaan?sslmode=require",
       CORS_ORIGINS: "https://itqanict.com",
       TRUST_PROXY: "1",
+      STORAGE_DRIVER: "s3",
+      AWS_REGION: "eu-central-1",
+      S3_BUCKET: "itqaan-media",
+      MEDIA_PUBLIC_BASE_URL: "https://itqaan-media.s3.eu-central-1.amazonaws.com",
     });
     expect(env.TRUST_PROXY).toBe(1);
   });
@@ -60,5 +64,13 @@ describe("loadEnv", () => {
     const env = loadEnv({ ...SECRET });
     expect(env.ACCESS_TOKEN_TTL_SECONDS).toBe(900);
     expect(env.REFRESH_TOKEN_TTL_DAYS).toBe(30);
+  });
+
+  it("requires S3 in production and its settings whenever S3 is chosen", () => {
+    expect(() =>
+      loadEnv({ ...SECRET, NODE_ENV: "production", DATABASE_URL: "postgresql://u:p@h/db", CORS_ORIGINS: "https://itqanict.com" })
+    ).toThrowError(/STORAGE_DRIVER: must be s3 in production/);
+    expect(() => loadEnv({ ...SECRET, STORAGE_DRIVER: "s3" })).toThrowError(/AWS_REGION[\s\S]*S3_BUCKET[\s\S]*MEDIA_PUBLIC_BASE_URL/);
+    expect(loadEnv({ ...SECRET }).STORAGE_DRIVER).toBe("local");
   });
 });

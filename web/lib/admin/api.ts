@@ -45,6 +45,27 @@ export async function api<T>(path: string, { method = "GET", body, accessToken, 
     };
   }
 
+  return readResult<T>(response);
+}
+
+/** Multipart upload (e.g. an image) to the API. */
+export async function apiUpload<T>(path: string, form: FormData, accessToken: string): Promise<ApiResult<T>> {
+  let response: Response;
+  try {
+    response = await fetch(`${apiBaseUrl()}/api${path}`, {
+      method: "POST",
+      headers: { Accept: "application/json", Authorization: `Bearer ${accessToken}` },
+      body: form,
+      cache: "no-store",
+      signal: AbortSignal.timeout(60_000),
+    });
+  } catch {
+    return { ok: false, status: 503, error: { code: "api_unreachable", message: "The ITQAAN server can't be reached right now. Please try again shortly." } };
+  }
+  return readResult<T>(response);
+}
+
+async function readResult<T>(response: Response): Promise<ApiResult<T>> {
   if (response.status === 204) return { ok: true, status: 204, data: undefined as T };
   const json = await response.json().catch(() => null);
   if (response.ok) return { ok: true, status: response.status, data: json as T };

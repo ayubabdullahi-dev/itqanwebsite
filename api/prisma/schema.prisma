@@ -48,6 +48,7 @@ model User {
   updatedAt       DateTime        @updatedAt
 
   refreshTokens RefreshToken[]
+  uploads       Media[]
 
   @@map("users")
 }
@@ -72,4 +73,44 @@ model RefreshToken {
   @@index([userId])
   @@index([familyId])
   @@map("refresh_tokens")
+}
+
+// ---------------------------------------------------------------------------
+// Phase 4: media library
+
+/// CONTENT: images for products, sub-products and blog posts.
+/// LOGO: brand logos (Brand Identity Settings); stricter rules, admins only.
+enum MediaPurpose {
+  CONTENT
+  LOGO
+}
+
+/// An uploaded image. The file itself lives in storage (AWS S3 in production,
+/// local disk in development); this row holds its address and details.
+model Media {
+  id           String       @id @default(cuid())
+  /// Path inside the storage bucket, e.g. media/2026/12/<id>.webp
+  storageKey   String       @unique
+  /// Public URL served to browsers.
+  url          String
+  /// Original file name, for display only.
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  width        Int
+  height       Int
+  /// Describes the image for screen readers and search engines.
+  altText      String       @default("")
+  /// Tiny blurred preview (data: URL) shown while the image loads.
+  blurDataUrl  String
+  purpose      MediaPurpose @default(CONTENT)
+  uploadedById String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  uploadedBy User? @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([purpose])
+  @@map("media")
 }

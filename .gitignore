@@ -16,3 +16,6 @@ api/src/generated/
 
 # OS / editor
 .DS_Store
+
+# Local media storage (development driver)
+api/storage/

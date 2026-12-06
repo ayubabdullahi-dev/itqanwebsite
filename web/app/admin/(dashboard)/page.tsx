@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 
 import { logoutEverywhereAction } from "@/app/admin/actions";
@@ -11,7 +12,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeS
 
 export default async function OverviewPage() {
   const user = await requireUser();
-  const modules = navForRole(user.role).flatMap((group) => group.items.filter((item) => item.phase));
+  const modules = navForRole(user.role).flatMap((group) => group.items.filter((item) => item.href !== "/admin"));
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -24,20 +25,37 @@ export default async function OverviewPage() {
         <h2 id="modules-heading" className="text-lg font-semibold">
           Content management
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">These sections are being built and will appear in the menu as each one is ready.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Sections marked with a phase are being built and open as each one is ready.</p>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {modules.map(({ label, description, icon: Icon, phase }) => (
-            <li key={label} className="rounded-2xl bg-card p-5 ring-1 ring-border">
-              <div className="flex items-start justify-between gap-3">
-                <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Icon aria-hidden className="size-5" />
-                </span>
-                <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">Phase {phase}</span>
-              </div>
-              <h3 className="mt-4 font-semibold">{label}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-            </li>
-          ))}
+          {modules.map(({ label, href, description, icon: Icon, phase }) => {
+            const body = (
+              <>
+                <div className="flex items-start justify-between gap-3">
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Icon aria-hidden className="size-5" />
+                  </span>
+                  {phase ? (
+                    <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">Phase {phase}</span>
+                  ) : (
+                    <span className="rounded-full bg-success/12 px-2.5 py-1 text-xs font-semibold text-success">Open</span>
+                  )}
+                </div>
+                <h3 className="mt-4 font-semibold">{label}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+              </>
+            );
+            return (
+              <li key={label}>
+                {phase ? (
+                  <div className="h-full rounded-2xl bg-card p-5 ring-1 ring-border">{body}</div>
+                ) : (
+                  <Link href={href} className="block h-full rounded-2xl bg-card p-5 ring-1 ring-border transition hover:ring-primary/50 focus-visible:outline-2 focus-visible:outline-ring">
+                    {body}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </section>
 

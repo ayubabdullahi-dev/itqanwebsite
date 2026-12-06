@@ -11,6 +11,9 @@ import { AuthService } from "./auth/auth.service.js";
 import { authRouter } from "./auth/auth.routes.js";
 import type { PrismaClient } from "./lib/prisma.js";
 import { HttpError } from "./lib/http-error.js";
+import { mediaRouter } from "./media/media.routes.js";
+import { MediaService } from "./media/media.service.js";
+import { IMMUTABLE_CACHE, LocalStorage, createStorage, type MediaStorage } from "./media/storage.js";
 import { errorHandler, notFound } from "./middleware/error-handler.js";
 import { originGuard } from "./middleware/origin.js";
 import { healthRouter } from "./routes/health.js";
@@ -25,6 +28,8 @@ export type AppDeps = {
   logger: Logger;
   /** null until DATABASE_URL is configured. */
   db: PrismaClient | null;
+  /** Defaults to the configured storage (S3 or local disk); tests pass their own. */
+  storage?: MediaStorage;
 };
 
 /**
@@ -34,7 +39,7 @@ export type AppDeps = {
  * Order matters: security headers and origin checks run before anything
  * reads the body; routes come next; the 404 and error handlers are last.
  */
-export function createApp({ env, logger, db }: AppDeps): Express {
+export function createApp({ env, logger, db, storage = createStorage(env) }: AppDeps): Express {
   const app = express();
 
   app.disable("x-powered-by");
@@ -55,15 +60,34 @@ export function createApp({ env, logger, db }: AppDeps): Express {
     })
   );
   app.use(helmet());
+
+  // Development only: serve locally stored media like S3 would (long-lived,
+  // cross-origin readable so the website on another port can show it).
+  if (storage instanceof LocalStorage) {
+    app.use(
+      "/media",
+      express.static(storage.mediaDirectory, {
+        index: false,
+        dotfiles: "deny",
+        fallthrough: false,
+        setHeaders: (res) => {
+          res.setHeader("Cache-Control", IMMUTABLE_CACHE);
+          res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+        },
+      })
+    );
+  }
+
   app.use(originGuard(env.CORS_ORIGINS));
   app.use(express.json({ limit: env.JSON_BODY_LIMIT }));
 
   app.use("/api", healthRouter({ env, db, version: VERSION }));
   if (db) {
     app.use("/api/auth", authRouter({ service: new AuthService(db, env, logger), db, env }));
+    app.use("/api/admin/media", mediaRouter({ service: new MediaService(db, storage, logger), db, env }));
   } else {
-    app.use("/api/auth", () => {
-      throw new HttpError(503, "database_not_configured", "Sign-in is unavailable: the database is not configured");
+    app.use(["/api/auth", "/api/admin"], () => {
+      throw new HttpError(503, "database_not_configured", "This is unavailable: the database is not configured");
     });
   }
 
