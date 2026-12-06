@@ -28,7 +28,7 @@ export type AppDeps = {
   logger: Logger;
   /** null until DATABASE_URL is configured. */
   db: PrismaClient | null;
-  /** Defaults to the configured storage (S3 or local disk); tests pass their own. */
+  /** Defaults to the configured storage (Supabase or local disk); tests pass their own. */
   storage?: MediaStorage;
 };
 
@@ -61,7 +61,7 @@ export function createApp({ env, logger, db, storage = createStorage(env) }: App
   );
   app.use(helmet());
 
-  // Development only: serve locally stored media like S3 would (long-lived,
+  // Development only: serve locally stored media like Supabase would (long-lived,
   // cross-origin readable so the website on another port can show it).
   if (storage instanceof LocalStorage) {
     app.use(

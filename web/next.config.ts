@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 /**
- * Uploaded images are served from AWS S3 (or CloudFront) in production. When
+ * Uploaded images are served from Supabase Storage in production. When
  * MEDIA_PUBLIC_BASE_URL is set, Next.js may optimise images from that host's
  * /media/ folder only. (In local development the dashboard shows media
  * unoptimised, so no private-network access is ever enabled.)

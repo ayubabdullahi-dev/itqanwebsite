@@ -29,17 +29,18 @@ Without `DATABASE_URL` the API still runs; `/api/health` reports
 
 | Variable | Default | Notes |
 |---|---|---|
-| `NODE_ENV` | `development` | `production` requires `DATABASE_URL`, https origins and S3 storage |
+| `NODE_ENV` | `development` | `production` requires `DATABASE_URL`, https origins and Supabase storage |
 | `PORT` / `HOST` | `4000` / `0.0.0.0` | |
 | `DATABASE_URL` | none | Neon connection string (`postgresql://…?sslmode=require`) |
 | `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated website and admin origins |
 | `LOG_LEVEL` | `info` | `debug` locally |
 | `TRUST_PROXY` | `0` | Number of proxies in front of the API |
 | `JSON_BODY_LIMIT` | `100kb` | |
-| `STORAGE_DRIVER` | `local` | `local` (development) or `s3` |
+| `STORAGE_DRIVER` | `local` | `local` (development) or `supabase` |
 | `LOCAL_STORAGE_DIR` | `storage` | Local driver folder (git-ignored) |
-| `AWS_REGION` / `S3_BUCKET` | none | Required for `s3` |
-| `MEDIA_PUBLIC_BASE_URL` | API address | Where files are read from: bucket URL or CloudFront domain. Required for `s3` |
+| `SUPABASE_URL` / `SUPABASE_SECRET_KEY` | none | Required for `supabase`; the key is server-side only |
+| `SUPABASE_STORAGE_BUCKET` | `itqaan-media` | Public bucket for images |
+| `MEDIA_PUBLIC_BASE_URL` | bucket or API address | Optional custom domain/CDN in front of the files |
 
 Invalid configuration stops the server at startup with a list of problems
 (variable names only, never values).
@@ -106,11 +107,13 @@ Endpoints (signed-in ADMIN or EDITOR; logos ADMIN only):
 - A tiny blur preview is saved for loading placeholders.
 - Files get random names under `media/YYYY/MM/` and are never overwritten, so they are cached for a year.
 
-**AWS S3 setup (production):**
-1. Create a bucket in the chosen region and keep **Block Public Access** on for ACLs (the API never sets ACLs).
-2. Make only `media/*` readable: preferably through CloudFront with Origin Access Control, or a bucket policy allowing `s3:GetObject` on `arn:aws:s3:::<bucket>/media/*`.
-3. Give the API an IAM role (or user) allowed only `s3:PutObject` and `s3:DeleteObject` on `arn:aws:s3:::<bucket>/media/*`.
-4. Set `STORAGE_DRIVER=s3`, `AWS_REGION`, `S3_BUCKET` and `MEDIA_PUBLIC_BASE_URL`. Set the same `MEDIA_PUBLIC_BASE_URL` on the website so Next.js may optimise those images.
+**Supabase Storage setup (production):**
+1. In the Supabase dashboard → **Storage**, create a bucket named `itqaan-media` (or set `SUPABASE_STORAGE_BUCKET`) and mark it **Public**, so the website can show images without signing in. Optionally restrict it there to `image/jpeg, image/png, image/webp` and 10 MB.
+2. Add no upload policies for visitors: only the API writes, using the server-side **secret key** (Project Settings → API Keys: an `sb_secret_…` key, or the legacy `service_role` key). Never put this key in the website or anywhere a browser can read it.
+3. On the API set `STORAGE_DRIVER=supabase`, `SUPABASE_URL` (e.g. `https://abcdefgh.supabase.co`) and `SUPABASE_SECRET_KEY`.
+4. On the website set `MEDIA_PUBLIC_BASE_URL` to the bucket's public address, `https://abcdefgh.supabase.co/storage/v1/object/public/itqaan-media`, so Next.js may optimise those images.
+
+The database stays on Neon; Supabase is used for file storage only.
 
 ## Conventions
 
