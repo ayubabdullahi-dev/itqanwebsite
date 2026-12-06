@@ -19,19 +19,19 @@ export default function BlogPage() {
   const rest = posts.filter((p) => p !== featured);
 
   return (
-    <main className="bg-white">
+    <main className="bg-background">
       <RevealOnScroll>
         {/* Sky hero with the featured post */}
         <section className="relative isolate overflow-hidden px-5 pb-16 pt-16 sm:px-8 sm:pb-24 sm:pt-20">
           <SkyBackdrop />
           <div className="mx-auto max-w-3xl text-center">
-            <span className="inline-flex rounded-full bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#0e1b3d] shadow-sm ring-1 ring-[#0e1b3d]/10">
+            <span className="inline-flex rounded-full bg-card px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-foreground shadow-sm ring-1 ring-foreground/10">
               Blog
             </span>
-            <h1 className="mt-6 text-balance text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.04em] text-[#0e1b3d] sm:text-6xl lg:text-7xl">
+            <h1 className="mt-6 text-balance text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.04em] text-foreground sm:text-6xl lg:text-7xl">
               Ideas to help your organization grow
             </h1>
-            <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-[#0e1b3d]/70 sm:text-xl sm:leading-8">
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-foreground/70 sm:text-xl sm:leading-8">
               Practical guides and insights on software, cloud, security and
               digital transformation from the ITQAAN team.
             </p>
@@ -40,7 +40,7 @@ export default function BlogPage() {
           <article className="mx-auto mt-12 max-w-6xl sm:mt-16">
             <Link
               href={`/blog/${featured.slug}`}
-              className="group/feat grid overflow-hidden rounded-[2rem] bg-white p-2 shadow-[0_30px_70px_-35px_rgba(14,27,61,0.3)] ring-1 ring-[#0e1b3d]/8 transition hover:ring-[#0e1b3d]/15 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary md:grid-cols-[1.05fr_1fr] sm:p-2.5"
+              className="group/feat grid overflow-hidden rounded-[2rem] bg-card p-2 shadow-[0_30px_70px_-35px_color-mix(in_oklab,var(--ink)_30%,transparent)] ring-1 ring-foreground/8 transition hover:ring-foreground/15 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary md:grid-cols-[1.05fr_1fr] sm:p-2.5"
             >
               <div className="overflow-hidden rounded-[1.6rem]">
                 <Image
@@ -55,10 +55,10 @@ export default function BlogPage() {
               <div className="flex flex-col justify-between gap-8 p-5 sm:p-8">
                 <div>
                   <CategoryPill category="Must read" />
-                  <h2 className="mt-5 text-balance text-2xl font-semibold leading-tight tracking-[-0.03em] text-[#0e1b3d] transition group-hover/feat:text-primary sm:text-[2.3rem]">
+                  <h2 className="mt-5 text-balance text-2xl font-semibold leading-tight tracking-[-0.03em] text-foreground transition group-hover/feat:text-primary sm:text-[2.3rem]">
                     {featured.title}
                   </h2>
-                  <p className="mt-4 text-base leading-7 text-[#0e1b3d]/70 sm:text-lg">
+                  <p className="mt-4 text-base leading-7 text-foreground/70 sm:text-lg">
                     {featured.excerpt}
                   </p>
                 </div>
@@ -73,7 +73,7 @@ export default function BlogPage() {
 
         {/* All other posts */}
         <section aria-labelledby="latest-heading" className="mx-auto max-w-6xl px-5 pb-8 pt-4 sm:px-8">
-          <h2 id="latest-heading" data-reveal className="text-2xl font-semibold tracking-[-0.03em] text-[#0e1b3d] sm:text-3xl">
+          <h2 id="latest-heading" data-reveal className="text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl">
             Latest articles
           </h2>
           <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">

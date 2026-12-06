@@ -27,15 +27,15 @@ export default function PageBanner({
   crumbs: Crumb[];
 }) {
   return (
-    <section className="relative isolate overflow-hidden bg-[color-mix(in_oklab,#0e1b3d_2%,white)] pb-24 pt-20 text-center text-[#0e1b3d] sm:pb-28 sm:pt-24">
+    <section className="relative isolate overflow-hidden bg-surface-subtle pb-24 pt-20 text-center text-foreground sm:pb-28 sm:pt-24">
       {/* Glows and stars */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         {/* Thin green glow, centred behind the title */}
-        <div className="absolute left-1/2 top-1/2 h-[22rem] w-[min(52rem,100%)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(169,207,56,0.2),transparent)] blur-2xl" />
+        <div className="absolute left-1/2 top-1/2 h-[22rem] w-[min(52rem,100%)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--secondary)_20%,transparent),transparent)] blur-2xl" />
         {STARS.map(([x, y], i) => (
           <span
             key={i}
-            className="absolute size-0.5 rounded-full bg-[#0e1b3d]/20"
+            className="absolute size-0.5 rounded-full bg-foreground/20"
             style={{ left: `${x}%`, top: `${y}%` }}
           />
         ))}
@@ -46,7 +46,7 @@ export default function PageBanner({
           {title}
         </h1>
         {description && (
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-[#0e1b3d]/70 sm:text-lg sm:leading-8">
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-foreground/70 sm:text-lg sm:leading-8">
             {description}
           </p>
         )}
@@ -55,16 +55,16 @@ export default function PageBanner({
       {/* Breadcrumb in a notch at the bottom */}
       <nav
         aria-label="Breadcrumb"
-        className="absolute bottom-0 left-1/2 -translate-x-1/2 rounded-t-[1.5rem] bg-white px-6 pt-3 sm:px-8"
+        className="absolute bottom-0 left-1/2 -translate-x-1/2 rounded-t-[1.5rem] bg-background px-6 pt-3 sm:px-8"
       >
         <InverseCorner corner="top-right" className="bottom-0 left-full" size="1.25rem" />
         <InverseCorner corner="top-left" className="bottom-0 right-full" size="1.25rem" />
-        <ol className="flex items-center gap-2 whitespace-nowrap pb-1 text-sm font-medium text-[#0e1b3d] sm:text-base">
+        <ol className="flex items-center gap-2 whitespace-nowrap pb-1 text-sm font-medium text-foreground sm:text-base">
           {crumbs.map((crumb, i) => (
             <Fragment key={crumb.label}>
               {i > 0 && (
                 <li aria-hidden>
-                  <ChevronRight className="size-4 text-[#0e1b3d]/40" />
+                  <ChevronRight className="size-4 text-foreground/40" />
                 </li>
               )}
               <li>
@@ -78,7 +78,7 @@ export default function PageBanner({
                 ) : (
                   <span
                     aria-current="page"
-                    className="text-[color-mix(in_oklab,var(--color-secondary),#0e1b3d_22%)]"
+                    className="text-[color-mix(in_oklab,var(--color-secondary),var(--ink)_22%)]"
                   >
                     {crumb.label}
                   </span>

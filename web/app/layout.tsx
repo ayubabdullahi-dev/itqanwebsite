@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, Poppins, Geist } from "next/font/google";
+import { Inter, Poppins } from "next/font/google";
 import Header from "../components/Header";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import Tobbar from "@/components/Tobbar";
 import SiteFooter from "@/components/contact/SiteFooter";
-
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+import ThemeScript from "@/components/theme/ThemeScript";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -28,8 +27,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={cn("h-full", "antialiased", inter.variable, poppins.variable, "font-sans", geist.variable)}
+      className={cn("h-full", "antialiased", inter.variable, poppins.variable, "font-sans")}
+      // The theme script sets the dark class and colour scheme before hydration.
+      suppressHydrationWarning
     >
+      <head>
+        <ThemeScript />
+      </head>
       <body className="min-h-full flex flex-col">
         {/* <Tobbar /> */}
         <Header />

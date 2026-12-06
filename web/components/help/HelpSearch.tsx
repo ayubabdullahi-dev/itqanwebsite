@@ -38,8 +38,8 @@ export default function HelpSearch({ index }: { index: SearchEntry[] }) {
       <label htmlFor={`${listId}-input`} className="sr-only">
         Search help articles
       </label>
-      <div className="flex items-center gap-3 rounded-2xl bg-white px-5 py-4 shadow-[0_20px_50px_-25px_rgba(14,27,61,0.35)] ring-1 ring-[#0e1b3d]/10 focus-within:ring-2 focus-within:ring-primary">
-        <Search aria-hidden className="size-5 shrink-0 text-[#0e1b3d]/45" />
+      <div className="flex items-center gap-3 rounded-2xl bg-card px-5 py-4 shadow-[0_20px_50px_-25px_color-mix(in_oklab,var(--ink)_35%,transparent)] ring-1 ring-foreground/10 focus-within:ring-2 focus-within:ring-primary">
+        <Search aria-hidden className="size-5 shrink-0 text-foreground/45" />
         <input
           id={`${listId}-input`}
           type="search"
@@ -48,7 +48,7 @@ export default function HelpSearch({ index }: { index: SearchEntry[] }) {
           placeholder="Search for articles, e.g. email setup"
           autoComplete="off"
           aria-controls={listId}
-          className="w-full bg-transparent text-base text-[#0e1b3d] outline-none placeholder:text-[#0e1b3d]/40 sm:text-lg"
+          className="w-full bg-transparent text-base text-foreground outline-none placeholder:text-foreground/40 sm:text-lg"
         />
       </div>
 
@@ -57,10 +57,10 @@ export default function HelpSearch({ index }: { index: SearchEntry[] }) {
           id={listId}
           role="region"
           aria-live="polite"
-          className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-2xl bg-white shadow-[0_30px_60px_-25px_rgba(14,27,61,0.4)] ring-1 ring-[#0e1b3d]/10"
+          className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-2xl bg-card shadow-[0_30px_60px_-25px_color-mix(in_oklab,var(--ink)_40%,transparent)] ring-1 ring-foreground/10"
         >
           {results.length === 0 ? (
-            <p className="px-5 py-5 text-sm text-[#0e1b3d]/65">
+            <p className="px-5 py-5 text-sm text-foreground/65">
               No articles match &ldquo;{query}&rdquo;.{" "}
               <Link href="/contact" className="font-semibold text-primary hover:underline">
                 Ask our support team
@@ -72,12 +72,12 @@ export default function HelpSearch({ index }: { index: SearchEntry[] }) {
                 <li key={entry.slug}>
                   <Link
                     href={`/help-center/${entry.slug}`}
-                    className="flex items-start gap-3 rounded-xl px-3 py-3 transition hover:bg-[#f3f5f9] focus-visible:bg-[#f3f5f9] focus-visible:outline-2 focus-visible:outline-primary"
+                    className="flex items-start gap-3 rounded-xl px-3 py-3 transition hover:bg-muted focus-visible:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     <FileText aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
                     <span>
-                      <span className="block font-medium text-[#0e1b3d]">{entry.title}</span>
-                      <span className="mt-0.5 block text-sm text-[#0e1b3d]/55">
+                      <span className="block font-medium text-foreground">{entry.title}</span>
+                      <span className="mt-0.5 block text-sm text-foreground/55">
                         {entry.collection} · {entry.summary}
                       </span>
                     </span>

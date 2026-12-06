@@ -101,7 +101,7 @@ export default function ProductSideNav({
     <aside
       aria-label={`${name} sections`}
       ref={cardRef}
-      style={{ "--accent": accent, top: top ?? undefined } as CSSProperties}
+      style={{ "--product-accent": accent, top: top ?? undefined } as CSSProperties}
       className={cn(
         // Until measured (first paint), fall back to sitting below the tall header.
         "fixed right-6 z-30 hidden w-56 transition-[opacity,translate,top] duration-300 motion-reduce:transition-none xl:block",
@@ -109,24 +109,24 @@ export default function ProductSideNav({
         hidden && "pointer-events-none translate-x-4 opacity-0"
       )}
     >
-      <div className="rounded-[1.5rem] bg-white/90 p-5 shadow-[0_24px_60px_-28px_rgba(14,27,61,0.4)] ring-1 ring-[#0e1b3d]/8 backdrop-blur-xl">
+      <div className="rounded-[1.5rem] bg-card/90 p-5 shadow-[0_24px_60px_-28px_color-mix(in_oklab,var(--ink)_40%,transparent)] ring-1 ring-foreground/8 backdrop-blur-xl">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-white">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--product-accent)] text-white">
             {icon}
           </span>
-          <span className="text-sm font-semibold leading-5 text-[#0e1b3d]">{name}</span>
+          <span className="text-sm font-semibold leading-5 text-foreground">{name}</span>
         </div>
 
-        <p className="mt-5 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-[#0e1b3d]/45">
+        <p className="mt-5 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-foreground/45">
           On this page
         </p>
 
         <nav className="relative mt-3">
           {/* Track and progress fill */}
-          <span aria-hidden className="absolute bottom-3 left-[5px] top-3 w-0.5 rounded-full bg-[#0e1b3d]/10" />
+          <span aria-hidden className="absolute bottom-3 left-[5px] top-3 w-0.5 rounded-full bg-foreground/10" />
           <span
             aria-hidden
-            className="absolute left-[5px] top-3 w-0.5 rounded-full bg-[var(--accent)] transition-[height] duration-500 ease-out motion-reduce:transition-none"
+            className="absolute left-[5px] top-3 w-0.5 rounded-full bg-[var(--product-accent)] transition-[height] duration-500 ease-out motion-reduce:transition-none"
             style={{ height: `calc((100% - 1.5rem) * ${progress / 100})` }}
           />
           <ul className="space-y-1">
@@ -140,15 +140,15 @@ export default function ProductSideNav({
                     aria-current={isActive ? "location" : undefined}
                     className={cn(
                       "group/side relative flex items-center gap-3 rounded-lg py-1.5 pr-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-primary",
-                      isActive ? "font-semibold text-[#0e1b3d]" : "text-[#0e1b3d]/55 hover:text-[#0e1b3d]"
+                      isActive ? "font-semibold text-foreground" : "text-foreground/55 hover:text-foreground"
                     )}
                   >
                     <span
                       aria-hidden
                       className={cn(
-                        "relative z-10 size-3 shrink-0 rounded-full border-2 bg-white transition-all duration-300",
-                        passed ? "border-[var(--accent)]" : "border-[#0e1b3d]/20 group-hover/side:border-[#0e1b3d]/40",
-                        isActive && "scale-125 bg-[var(--accent)] shadow-[0_0_0_4px_color-mix(in_oklab,var(--accent)_20%,transparent)]"
+                        "relative z-10 size-3 shrink-0 rounded-full border-2 bg-card transition-all duration-300",
+                        passed ? "border-[var(--product-accent)]" : "border-foreground/20 group-hover/side:border-foreground/40",
+                        isActive && "scale-125 bg-[var(--product-accent)] shadow-[0_0_0_4px_color-mix(in_oklab,var(--product-accent)_20%,transparent)]"
                       )}
                     />
                     {section.label}
@@ -161,7 +161,7 @@ export default function ProductSideNav({
 
         <Link
           href="/contact"
-          className="group/demo mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#0e1b3d] text-sm font-semibold text-white transition hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="group/demo mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-white transition hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           Request a demo
           <ArrowRight aria-hidden className="size-4 transition-transform group-hover/demo:translate-x-0.5" />

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mail, MapPin } from "lucide-react";
 
+import BrandLogo from "@/components/brand/BrandLogo";
 import { PRODUCTS } from "@/lib/products";
 
 /** Built from lib/products.ts, so new products appear here automatically. */
@@ -17,21 +18,16 @@ const resourceLinks = [
 
 export default function SiteFooter() {
   return (
-    <footer className="bg-white">
+    <footer className="bg-background">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_0.7fr_1fr] lg:gap-12 lg:px-10 lg:py-16">
         <div className="max-w-sm">
           <Link
             href="/"
             className="inline-flex items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
           >
-            <span className="flex size-10 items-center justify-center rounded-xl bg-primary font-display text-lg font-bold text-white">
-              I
-            </span>
-            <span className="font-display text-2xl font-bold tracking-tight text-primary">
-              Itqaan
-            </span>
+            <BrandLogo />
           </Link>
-          <p className="mt-5 text-sm leading-7 text-slate-600">
+          <p className="mt-5 text-sm leading-7 text-foreground/70">
             We believe that the prospect presented by technology has never been
             more auspicious. We help businesses grow through practical digital
             solutions.
@@ -42,10 +38,10 @@ export default function SiteFooter() {
         <FooterLinkGroup title="Resources" links={resourceLinks} />
 
         <div>
-          <h2 className="font-display text-sm font-semibold text-slate-900">
+          <h2 className="font-display text-sm font-semibold text-foreground">
             Get in touch
           </h2>
-          <ul className="mt-4 space-y-3 text-sm text-slate-600">
+          <ul className="mt-4 space-y-3 text-sm text-foreground/70">
             <li>
               <a
                 className="inline-flex items-center gap-2 transition hover:text-primary"
@@ -74,8 +70,8 @@ export default function SiteFooter() {
         </div>
       </div>
 
-      <div className="border-t border-slate-100">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-5 text-xs text-slate-500 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
+      <div className="border-t border-foreground/6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-5 text-xs text-foreground/60 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
           <p>© 2026 Itqaan. All rights reserved.</p>
           <div>
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
@@ -102,10 +98,10 @@ function FooterLinkGroup({
 }) {
   return (
     <div>
-      <h2 className="font-display text-sm font-semibold text-slate-900">
+      <h2 className="font-display text-sm font-semibold text-foreground">
         {title}
       </h2>
-      <ul className="mt-4 space-y-3 text-sm text-slate-600">
+      <ul className="mt-4 space-y-3 text-sm text-foreground/70">
         {links.map(({ label, href }) => (
           <li key={label}>
             <Link className="transition hover:text-primary" href={href}>

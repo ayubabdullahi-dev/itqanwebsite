@@ -27,7 +27,7 @@ export async function generateMetadata({
   };
 }
 
-const LIME_INK = "text-[color-mix(in_oklab,var(--color-secondary),#0e1b3d_18%)]";
+const LIME_INK = "text-secondary-ink";
 
 /**
  * Reading `params` happens inside <Suspense> so navigation between services
@@ -45,8 +45,8 @@ export default function ServicePage({ params }: PageProps<"/services/[slug]">) {
 /** Same footprint as PageBanner, so nothing jumps when content arrives. */
 function BannerPlaceholder() {
   return (
-    <main className="bg-white">
-      <div className="h-[22rem] bg-[color-mix(in_oklab,#0e1b3d_2%,white)] sm:h-[25rem]" />
+    <main className="bg-background">
+      <div className="h-[22rem] bg-surface-subtle sm:h-[25rem]" />
     </main>
   );
 }
@@ -64,7 +64,7 @@ async function ServiceContent({
   const related = category.services.filter((s) => s.slug !== service.slug);
 
   return (
-    <main className="bg-white">
+    <main className="bg-background">
       <PageBanner
         title={service.title}
         description={service.summary}
@@ -80,7 +80,7 @@ async function ServiceContent({
           {/* Sidebar: collapsible on phones, sticky on desktop */}
           <aside className="lg:sticky lg:top-28 lg:self-start">
             <details className="group/all rounded-[1.75rem] lg:hidden">
-              <summary className="flex cursor-pointer list-none items-center justify-between rounded-2xl bg-[#f3f5f9] px-5 py-4 font-semibold text-[#0e1b3d] [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between rounded-2xl bg-muted px-5 py-4 font-semibold text-foreground [&::-webkit-details-marker]:hidden">
                 Browse all services
                 <Plus aria-hidden className="size-4 transition-transform group-open/all:rotate-45" />
               </summary>
@@ -96,18 +96,18 @@ async function ServiceContent({
           <article className="min-w-0">
             {/* Overview */}
             <header data-reveal className="flex items-start gap-4">
-              <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#0e1b3d] text-secondary">
+              <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-accent text-secondary">
                 <Icon aria-hidden className="size-6" />
               </span>
               <div>
-                <p className="text-sm font-medium text-[#0e1b3d]/60">{category.title}</p>
-                <h2 className="mt-1 text-balance text-3xl font-semibold leading-tight tracking-[-0.03em] text-[#0e1b3d] sm:text-[2.6rem]">
+                <p className="text-sm font-medium text-foreground/60">{category.title}</p>
+                <h2 className="mt-1 text-balance text-3xl font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-[2.6rem]">
                   {service.title}
                 </h2>
               </div>
             </header>
 
-            <div className="mt-6 space-y-4 text-base leading-8 text-[#0e1b3d]/75 sm:text-lg">
+            <div className="mt-6 space-y-4 text-base leading-8 text-foreground/75 sm:text-lg">
               {service.intro.map((paragraph) => (
                 <p key={paragraph.slice(0, 32)} data-reveal>
                   {paragraph}
@@ -119,7 +119,7 @@ async function ServiceContent({
             <section
               data-reveal
               aria-labelledby="included-heading"
-              className="mt-10 rounded-[1.75rem] bg-[#0e1b3d] p-7 text-white sm:p-9"
+              className="mt-10 rounded-[1.75rem] bg-accent p-7 text-white sm:p-9"
             >
               <h3 id="included-heading" className="text-xl font-semibold sm:text-2xl">
                 What&apos;s included
@@ -139,7 +139,7 @@ async function ServiceContent({
               <h3
                 id="process-heading"
                 data-reveal
-                className="text-2xl font-semibold tracking-[-0.02em] text-[#0e1b3d] sm:text-3xl"
+                className="text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl"
               >
                 How we <span className={LIME_INK}>work</span>
               </h3>
@@ -148,13 +148,13 @@ async function ServiceContent({
                   <li
                     key={step.title}
                     data-reveal
-                    className="relative rounded-[1.5rem] border border-[#0e1b3d]/8 bg-white p-6 shadow-[0_18px_40px_-28px_rgba(14,27,61,0.35)]"
+                    className="relative rounded-[1.5rem] border border-foreground/8 bg-card p-6 shadow-[0_18px_40px_-28px_color-mix(in_oklab,var(--ink)_35%,transparent)]"
                   >
-                    <span className="text-sm font-semibold text-[#0e1b3d]/40">
+                    <span className="text-sm font-semibold text-foreground/40">
                       Step {String(i + 1).padStart(2, "0")}
                     </span>
-                    <h4 className="mt-2 text-lg font-semibold text-[#0e1b3d]">{step.title}</h4>
-                    <p className="mt-2 text-[0.95rem] leading-7 text-[#0e1b3d]/70">{step.text}</p>
+                    <h4 className="mt-2 text-lg font-semibold text-foreground">{step.title}</h4>
+                    <p className="mt-2 text-[0.95rem] leading-7 text-foreground/70">{step.text}</p>
                   </li>
                 ))}
               </ol>
@@ -165,7 +165,7 @@ async function ServiceContent({
               <h3
                 id="benefits-heading"
                 data-reveal
-                className="text-2xl font-semibold tracking-[-0.02em] text-[#0e1b3d] sm:text-3xl"
+                className="text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl"
               >
                 Why choose <span className={LIME_INK}>ITQAAN</span>
               </h3>
@@ -174,11 +174,11 @@ async function ServiceContent({
                   <li
                     key={benefit.title}
                     data-reveal
-                    className="rounded-[1.5rem] bg-[#f3f5f9] p-6"
+                    className="rounded-[1.5rem] bg-muted p-6"
                   >
                     <span aria-hidden className="block h-1 w-8 rounded-full bg-secondary" />
-                    <h4 className="mt-4 font-semibold text-[#0e1b3d]">{benefit.title}</h4>
-                    <p className="mt-2 text-sm leading-6 text-[#0e1b3d]/70">{benefit.text}</p>
+                    <h4 className="mt-4 font-semibold text-foreground">{benefit.title}</h4>
+                    <p className="mt-2 text-sm leading-6 text-foreground/70">{benefit.text}</p>
                   </li>
                 ))}
               </ul>
@@ -189,20 +189,20 @@ async function ServiceContent({
               <h3
                 id="faq-heading"
                 data-reveal
-                className="text-2xl font-semibold tracking-[-0.02em] text-[#0e1b3d] sm:text-3xl"
+                className="text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl"
               >
                 Frequently asked questions
               </h3>
-              <div className="mt-7 divide-y divide-[#0e1b3d]/10 border-y border-[#0e1b3d]/10">
+              <div className="mt-7 divide-y divide-foreground/10 border-y border-foreground/10">
                 {service.faqs.map((faq) => (
                   <details key={faq.question} data-reveal className="group/faq">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left font-semibold text-[#0e1b3d] transition hover:text-primary focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left font-semibold text-foreground transition hover:text-primary focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
                       {faq.question}
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#f3f5f9] transition group-open/faq:rotate-45 group-open/faq:bg-secondary">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted transition group-open/faq:rotate-45 group-open/faq:bg-secondary">
                         <Plus aria-hidden className="size-4" />
                       </span>
                     </summary>
-                    <p className="pb-6 pr-12 text-[0.95rem] leading-7 text-[#0e1b3d]/70">
+                    <p className="pb-6 pr-12 text-[0.95rem] leading-7 text-foreground/70">
                       {faq.answer}
                     </p>
                   </details>
@@ -221,7 +221,7 @@ async function ServiceContent({
             <h2
               id="related-heading"
               data-reveal
-              className="text-balance text-3xl font-semibold tracking-[-0.03em] text-[#0e1b3d] sm:text-[2.6rem]"
+              className="text-balance text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-[2.6rem]"
             >
               More {category.title.toLowerCase()} <span className={LIME_INK}>services</span>
             </h2>

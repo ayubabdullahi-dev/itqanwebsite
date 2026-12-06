@@ -70,7 +70,7 @@ export default function Partner() {
       <section
         ref={sectionRef}
         aria-labelledby="partner-heading"
-        className="overflow-hidden border-y border-[#0e1b3d]/[0.04] bg-white px-5 py-12 sm:px-8 sm:py-14"
+        className="overflow-hidden border-y border-foreground/[0.04] bg-card px-5 py-12 sm:px-8 sm:py-14"
       >
         <div className="mx-auto max-w-7xl">
           <motion.h2
@@ -82,13 +82,13 @@ export default function Partner() {
             className="text-center text-3xl font-bold tracking-tight sm:text-4xl"
           >
             <span className="text-secondary">Partner</span>{" "}
-            <span className="text-[#777777]">brands</span>
+            <span className="text-foreground/55">brands</span>
           </motion.h2>
-          <p className="mt-2 text-center text-base text-[#777b82]">
+          <p className="mt-2 text-center text-base text-foreground/55">
             Sample names for design preview.
           </p>
 
-          <div className="relative mt-8 space-y-4 py-2 before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(ellipse_at_center,rgba(169,207,56,0.2),transparent_68%)]">
+          <div className="relative mt-8 space-y-4 py-2 before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(ellipse_at_center,color-mix(in_oklab,var(--secondary)_20%,transparent),transparent_68%)]">
             {PARTNER_ROWS.map((partners, rowIndex) => {
               const isStatic = reduceMotion;
               const copies = isStatic ? [0] : [0, 1];
@@ -118,9 +118,9 @@ export default function Partner() {
                           <li
                             key={name}
                             data-partner-card
-                            className="flex h-[104px] w-[min(72vw,280px)] shrink-0 items-center justify-center rounded-2xl border border-[#0e1b3d]/[0.06] bg-[#fcfcfc] px-5 text-center shadow-[0_8px_24px_-20px_rgba(14,27,61,0.32)] sm:w-[280px]"
+                            className="flex h-[104px] w-[min(72vw,280px)] shrink-0 items-center justify-center rounded-2xl border border-foreground/[0.06] bg-surface-subtle px-5 text-center shadow-[0_8px_24px_-20px_color-mix(in_oklab,var(--ink)_32%,transparent)] sm:w-[280px]"
                           >
-                            <span className="text-[#696b70]">
+                            <span className="text-foreground/55">
                               <span className="block text-lg font-bold leading-tight tracking-tight sm:text-xl">
                                 {name}
                               </span>

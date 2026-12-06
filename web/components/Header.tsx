@@ -10,6 +10,8 @@ import {
   ServicesMegaMenu,
 } from "@/components/ServicesMegaMenu";
 import { MobileProductsMenu, ProductsMenu } from "@/components/ProductsMenu";
+import BrandLogo from "@/components/brand/BrandLogo";
+import ThemeToggle, { ThemeToggleButton } from "@/components/theme/ThemeToggle";
 
 /** Scroll distance (px) before the bar is allowed to contract. */
 const CONTRACT_AFTER = 120;
@@ -52,13 +54,13 @@ function useContractingNav(
         const ease = "power3.out";
         const wordmark = nav.querySelector<HTMLElement>("[data-logo-text]");
         const linksPill = nav.querySelector<HTMLElement>("[data-links-pill]");
+        // Surfaces are animated as opacity variables; CSS (globals.css:
+        // .header-bar, .header-links-pill) mixes them with the theme's card
+        // and primary colours, so light and dark mode both work, even mid-scroll.
         const pillLook = linksPill
-          ? {
-              backgroundColor: getComputedStyle(linksPill).backgroundColor,
-              boxShadow: getComputedStyle(linksPill).boxShadow,
-            }
+          ? { "--pill-bg": 1, boxShadow: getComputedStyle(linksPill).boxShadow }
           : null;
-        const barProps = "width,marginTop,borderRadius,backgroundColor,borderColor,boxShadow";
+        const barProps = "width,marginTop,borderRadius,--bar-bg,--bar-border,boxShadow";
         // Shadows share one shape so GSAP can tween between them smoothly.
         const NO_SHADOW = "0 0px 0px 0px rgba(14,27,61,0), 0 0px 0px 0px rgba(14,27,61,0)";
         const PILL_SHADOW =
@@ -72,8 +74,8 @@ function useContractingNav(
         const separatedBar = (atTop: boolean) => ({
           marginTop: 0,
           borderRadius: 0,
-          borderColor: "rgba(66,90,168,0)",
-          backgroundColor: atTop ? "rgba(255,255,255,0)" : "rgba(255,255,255,0.78)",
+          "--bar-border": 0,
+          "--bar-bg": atTop ? 0 : 0.78,
           boxShadow: atTop
             ? NO_SHADOW
             : "0 8px 24px -16px rgba(14,27,61,0.25), 0 1px 0px 0px rgba(14,27,61,0.06)",
@@ -112,8 +114,8 @@ function useContractingNav(
             width,
             marginTop: 10,
             borderRadius: desktop ? 999 : 22,
-            backgroundColor: "rgba(255,255,255,0.8)",
-            borderColor: "rgba(66,90,168,0.12)",
+            "--bar-bg": 0.8,
+            "--bar-border": 0.12,
             boxShadow: PILL_SHADOW,
             duration,
             ease,
@@ -123,7 +125,7 @@ function useContractingNav(
           // The links' own white pill melts into the single merged pill.
           if (linksPill) {
             gsap.to(linksPill, {
-              backgroundColor: "rgba(255,255,255,0)",
+              "--pill-bg": 0,
               boxShadow: NO_SHADOW,
               duration,
               ease,
@@ -166,7 +168,7 @@ function useContractingNav(
               ease,
               overwrite: "auto",
               onComplete: () =>
-                gsap.set(linksPill, { clearProps: "backgroundColor,boxShadow" }),
+                gsap.set(linksPill, { clearProps: "--pill-bg,boxShadow" }),
             });
           }
           if (wordmark) {
@@ -251,7 +253,7 @@ function useContractingNav(
           gsap.killTweensOf([bar, nav, wordmark, linksPill]);
           gsap.set(bar, { clearProps: barProps });
           gsap.set(nav, { clearProps: "height" });
-          if (linksPill) gsap.set(linksPill, { clearProps: "backgroundColor,boxShadow" });
+          if (linksPill) gsap.set(linksPill, { clearProps: "--pill-bg,boxShadow" });
           if (wordmark) gsap.set(wordmark, { clearProps: "width,opacity,marginLeft" });
         };
       }
@@ -307,7 +309,7 @@ function RollingLabel({ text }: { text: string }) {
 
 // 16px links like J-Tech's; a touch smaller on mid-size screens so they fit.
 const linkStyle =
-  "rounded-full px-3.5 py-2.5 font-sans text-[0.95rem] font-medium text-[#0e1b3d] transition hover:bg-primary/5 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:px-5 lg:text-base";
+  "rounded-full px-3.5 py-2.5 font-sans text-[0.95rem] font-medium text-foreground transition hover:bg-primary/5 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:px-5 lg:text-base";
 
 export default function Header() {
   const [isResourcesOpen, setIsResourcesOpen] = useState(false);
@@ -330,7 +332,7 @@ export default function Header() {
           button). GSAP merges everything into one pill on scroll down. */}
       <div
         ref={barRef}
-        className="mx-auto w-full border border-transparent backdrop-blur-xl backdrop-saturate-[0.3]"
+        className="header-bar mx-auto w-full border backdrop-blur-xl backdrop-saturate-[0.3]"
       >
       <nav
         ref={navRef}
@@ -342,22 +344,14 @@ export default function Header() {
           onClick={closeMenus}
           className="flex items-center gap-3 rounded-lg font-display focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
         >
-          <span className="flex size-11 items-center justify-center rounded-2xl bg-primary text-xl font-bold text-white shadow-sm lg:size-12">
-            I
-          </span>
           {/* Wordmark can slide away inside the contracted pill when space is tight. */}
-          <span
-            data-logo-text
-            className="inline-block overflow-hidden whitespace-nowrap text-2xl font-bold tracking-tight text-primary lg:text-[1.7rem]"
-          >
-            Itqaan
-          </span>
+          <BrandLogo size="lg" wordmarkProps={{ "data-logo-text": true }} />
         </Link>
 
         {/* Links in their own floating white pill, like J-Tech's */}
         <div
           data-links-pill
-          className="hidden items-center gap-1 rounded-full bg-white p-1.5 shadow-[0_14px_34px_-14px_rgba(14,27,61,0.22),0_0_0_1px_rgba(14,27,61,0.05)] md:flex lg:px-3 lg:py-2"
+          className="hidden items-center gap-1 header-links-pill rounded-full p-1.5 shadow-[0_14px_34px_-14px_color-mix(in_oklab,var(--ink)_22%,transparent),0_0_0_1px_color-mix(in_oklab,var(--ink)_5%,transparent)] md:flex lg:px-3 lg:py-2"
         >
           {navigationLinks.map((link) =>
             link.href === "/services" ? (
@@ -445,14 +439,14 @@ export default function Header() {
             >
             <ul
               id="desktop-resources-menu"
-              className="w-60 rounded-2xl border border-stone-100 bg-white p-2 shadow-xl shadow-stone-900/10"
+              className="w-60 rounded-2xl border border-foreground/6 bg-card p-2 shadow-xl shadow-stone-900/10"
             >
               {resourceLinks.map((resource) => (
                 <li key={resource.href}>
                   <Link
                     href={resource.href}
                     onClick={closeMenus}
-                    className="block rounded-xl px-4 py-3 font-sans text-[0.95rem] font-medium text-[#0e1b3d] transition hover:bg-secondary/20 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+                    className="block rounded-xl px-4 py-3 font-sans text-[0.95rem] font-medium text-foreground transition hover:bg-secondary/20 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     {resource.label}
                   </Link>
@@ -463,12 +457,16 @@ export default function Header() {
           </div>
         </div>
 
+        {/* One wrapper, so the contracting pill still measures a single item here. */}
+        <div className="hidden items-center gap-2.5 md:flex">
+          <ThemeToggleButton />
         <Link
           href="/contact"
           className="group/roll hidden rounded-full bg-secondary px-5 py-3 text-[0.95rem] font-semibold text-white shadow-sm transition hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:inline-flex lg:px-7 lg:text-base"
         >
           <RollingLabel text="Contact Us" />
         </Link>
+        </div>
 
         <button
           type="button"
@@ -479,7 +477,7 @@ export default function Header() {
             setIsMobileMenuOpen((isOpen) => !isOpen);
             setIsResourcesOpen(false);
           }}
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-stone-200 text-primary transition hover:border-secondary hover:bg-secondary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded-xl border border-border text-primary transition hover:border-secondary hover:bg-secondary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:hidden"
         >
           <svg
             aria-hidden="true"
@@ -508,7 +506,7 @@ export default function Header() {
         {isMobileMenuOpen && (
           <div
             id="mobile-navigation"
-            className="absolute inset-x-0 top-full border-b border-stone-200 bg-white p-4 shadow-xl md:hidden"
+            className="absolute inset-x-0 top-full border-b border-border bg-card p-4 shadow-xl md:hidden"
           >
             <div className="flex flex-col gap-1">
               {navigationLinks.map((link) =>
@@ -570,17 +568,21 @@ export default function Header() {
                     <Link
                       href={resource.href}
                       onClick={closeMenus}
-                      className="block rounded-lg px-4 py-2.5 font-sans text-sm font-medium text-[#18181B] transition hover:bg-secondary/20 hover:text-primary"
+                      className="block rounded-lg px-4 py-2.5 font-sans text-sm font-medium text-foreground transition hover:bg-secondary/20 hover:text-primary"
                     >
                       {resource.label}
                     </Link>
                   </li>
                 ))}
               </ul>
+              <div className="mt-2 flex items-center justify-between gap-3 rounded-xl px-3.5 py-2">
+                <span className="text-[0.95rem] font-medium text-foreground">Theme</span>
+                <ThemeToggle />
+              </div>
               <Link
                 href="/contact"
                 onClick={closeMenus}
-                className="mt-2 inline-flex justify-center rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary/90"
+                className="mt-2 inline-flex justify-center rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
               >
                 Contact Us
               </Link>

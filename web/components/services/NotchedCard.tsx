@@ -29,16 +29,16 @@ export default function NotchedCard({
       className={cn(
         "group/card relative flex w-full flex-col rounded-[1.75rem] p-6 pb-24 transition-colors duration-500 sm:p-7 sm:pb-24",
         featured
-          ? "bg-[#0e1b3d] text-white"
-          : "bg-[#f3f5f9] text-[#0e1b3d] hover:bg-[#0e1b3d] hover:text-white"
+          ? "bg-accent text-white"
+          : "bg-muted text-foreground hover:bg-accent hover:text-white"
       )}
     >
       <span
         className={cn(
           "flex size-12 items-center justify-center rounded-2xl transition-colors duration-500",
           featured
-            ? "bg-secondary text-[#0e1b3d]"
-            : "bg-[#0e1b3d] text-secondary group-hover/card:bg-secondary group-hover/card:text-[#0e1b3d]"
+            ? "bg-secondary text-secondary-foreground"
+            : "bg-accent text-secondary group-hover/card:bg-secondary group-hover/card:text-foreground"
         )}
       >
         <Icon
@@ -56,14 +56,14 @@ export default function NotchedCard({
           "mt-3 text-[0.95rem] leading-7 transition-colors duration-500",
           featured
             ? "text-white/75"
-            : "text-[#0e1b3d]/70 group-hover/card:text-white/75"
+            : "text-foreground/70 group-hover/card:text-white/75"
         )}
       >
         {description}
       </p>
 
       {/* Notch holding the pill */}
-      <div className="absolute bottom-0 right-0 rounded-tl-[1.5rem] bg-white pl-2.5 pt-2.5">
+      <div className="absolute bottom-0 right-0 rounded-tl-[1.5rem] bg-[var(--notch-surface,var(--background))] pl-2.5 pt-2.5">
         <InverseCorner corner="top-left" className="bottom-full right-0" />
         <InverseCorner corner="top-left" className="bottom-0 right-full" />
         <Link
@@ -72,8 +72,8 @@ export default function NotchedCard({
           className={cn(
             "group/pill inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
             featured
-              ? "bg-secondary text-[#0e1b3d] hover:bg-[color-mix(in_oklab,var(--color-secondary),#0e1b3d_10%)]"
-              : "bg-white text-[#0e1b3d] ring-1 ring-[#0e1b3d]/12 group-hover/card:bg-secondary group-hover/card:ring-secondary"
+              ? "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--color-secondary),var(--ink)_10%)]"
+              : "bg-card text-foreground ring-1 ring-foreground/12 group-hover/card:bg-secondary group-hover/card:ring-secondary"
           )}
         >
           {cta}
@@ -88,7 +88,8 @@ export default function NotchedCard({
 }
 
 /**
- * A white square with a quarter circle bitten out of one corner, which
+ * A square in the surrounding surface colour (--notch-surface, default the
+ * page background) with a quarter circle bitten out of one corner, which
  * rounds whatever sits next to a notch (cards, the page banner).
  */
 export function InverseCorner({
@@ -108,7 +109,7 @@ export function InverseCorner({
       style={{
         width: size,
         height: size,
-        background: `radial-gradient(circle at ${at}, transparent ${size}, white calc(${size} + 0.5px))`,
+        background: `radial-gradient(circle at ${at}, transparent ${size}, var(--notch-surface, var(--background)) calc(${size} + 0.5px))`,
       }}
     />
   );

@@ -154,7 +154,7 @@ export function MegaMenu({
         )}
       >
         <div
-          className="flex overflow-hidden rounded-[1.75rem] bg-white shadow-[0_30px_70px_-25px_rgba(14,27,61,0.35)] ring-1 ring-[#0e1b3d]/8"
+          className="flex overflow-hidden rounded-[1.75rem] bg-card shadow-[0_30px_70px_-25px_color-mix(in_oklab,var(--ink)_35%,transparent)] ring-1 ring-foreground/8"
           style={{ maxHeight }}
         >
           {/* Columns. On short windows this area scrolls; the footer and
@@ -163,7 +163,7 @@ export function MegaMenu({
             {/* One column per group, header row on top with a divider under
                 it, items listed top to bottom, thin lines between columns. */}
             <div
-              className="grid min-h-0 flex-1 divide-x divide-[#0e1b3d]/8 overflow-y-auto overscroll-contain"
+              className="grid min-h-0 flex-1 divide-x divide-foreground/8 overflow-y-auto overscroll-contain"
               style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }}
             >
               {columns.map((column) => (
@@ -176,7 +176,7 @@ export function MegaMenu({
                     id={`${panelId}-${column.key}`}
                     href={column.href}
                     onClick={closeNow}
-                    className="sticky top-0 z-10 block border-b border-[#0e1b3d]/8 bg-white px-5 py-4 text-[0.95rem] font-semibold text-[#0e1b3d] transition hover:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary xl:px-6 xl:text-base"
+                    className="sticky top-0 z-10 block border-b border-foreground/8 bg-card px-5 py-4 text-[0.95rem] font-semibold text-foreground transition hover:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary xl:px-6 xl:text-base"
                   >
                     {column.title}
                   </Link>
@@ -192,7 +192,7 @@ export function MegaMenu({
                             aria-current={active ? "page" : undefined}
                             className={cn(
                               "group/item flex items-start gap-3 rounded-xl px-2 py-2.5 transition focus-visible:outline-2 focus-visible:outline-primary",
-                              active ? "bg-[#f3f5f9]" : "hover:bg-[#f3f5f9]"
+                              active ? "bg-muted" : "hover:bg-muted"
                             )}
                           >
                             {/* Plain line icon in brand blue; lime on hover. */}
@@ -202,15 +202,15 @@ export function MegaMenu({
                               className={cn(
                                 "mt-0.5 size-5 shrink-0 transition-colors duration-300",
                                 active
-                                  ? "text-[color-mix(in_oklab,var(--color-secondary),#0e1b3d_15%)]"
-                                  : "text-primary group-hover/item:text-[color-mix(in_oklab,var(--color-secondary),#0e1b3d_15%)]"
+                                  ? "text-[color-mix(in_oklab,var(--color-secondary),var(--ink)_15%)]"
+                                  : "text-primary group-hover/item:text-[color-mix(in_oklab,var(--color-secondary),var(--ink)_15%)]"
                               )}
                             />
                             <span className="min-w-0">
-                              <span className="block text-[0.9rem] font-medium leading-5 text-[#0e1b3d] group-hover/item:text-primary">
+                              <span className="block text-[0.9rem] font-medium leading-5 text-foreground group-hover/item:text-primary">
                                 {item.title}
                               </span>
-                              <span className="mt-1 block text-xs leading-5 text-[#0e1b3d]/55">
+                              <span className="mt-1 block text-xs leading-5 text-foreground/55">
                                 {item.text}
                               </span>
                             </span>
@@ -223,28 +223,28 @@ export function MegaMenu({
               ))}
             </div>
 
-            <div className="flex shrink-0 items-center justify-between gap-4 border-t border-[#0e1b3d]/8 bg-[#f8f9fb] px-6 py-4 lg:px-7">
+            <div className="flex shrink-0 items-center justify-between gap-4 border-t border-foreground/8 bg-surface-subtle px-6 py-4 lg:px-7">
               <Link
                 href={footer.href}
                 onClick={closeNow}
-                className="group/all inline-flex items-center gap-2 text-sm font-semibold text-[#0e1b3d] transition hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+                className="group/all inline-flex items-center gap-2 text-sm font-semibold text-foreground transition hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
               >
                 {footer.label}
                 <ArrowRight aria-hidden className="size-4 transition-transform group-hover/all:translate-x-1" />
               </Link>
-              <span className="text-xs text-[#0e1b3d]/50">{footer.note}</span>
+              <span className="text-xs text-foreground/50">{footer.note}</span>
             </div>
           </div>
 
           {/* Navy card */}
-          <aside className="relative isolate hidden w-72 shrink-0 flex-col justify-between overflow-hidden bg-[#0e1b3d] p-7 text-white xl:flex">
+          <aside className="relative isolate hidden w-72 shrink-0 flex-col justify-between overflow-hidden bg-accent p-7 text-white xl:flex">
             <div
               aria-hidden
-              className="pointer-events-none absolute -right-16 -top-16 -z-10 size-56 rounded-full bg-[radial-gradient(closest-side,rgba(169,207,56,0.35),transparent)] blur-xl"
+              className="pointer-events-none absolute -right-16 -top-16 -z-10 size-56 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--secondary)_35%,transparent),transparent)] blur-xl"
             />
             <div
               aria-hidden
-              className="pointer-events-none absolute -bottom-20 -left-16 -z-10 size-60 rounded-full bg-[radial-gradient(closest-side,rgba(66,90,168,0.7),transparent)] blur-xl"
+              className="pointer-events-none absolute -bottom-20 -left-16 -z-10 size-60 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--primary)_70%,transparent),transparent)] blur-xl"
             />
             <div>
               <span className="flex size-11 items-center justify-center rounded-2xl bg-white/10 text-secondary ring-1 ring-white/15">
@@ -259,7 +259,7 @@ export function MegaMenu({
             <Link
               href={card.cta.href}
               onClick={closeNow}
-              className="group/cta mt-8 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-secondary px-5 text-sm font-semibold text-[#0e1b3d] transition hover:bg-[color-mix(in_oklab,var(--color-secondary),#0e1b3d_8%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+              className="group/cta mt-8 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-secondary px-5 text-sm font-semibold text-secondary-foreground transition hover:bg-[color-mix(in_oklab,var(--color-secondary),var(--ink)_8%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
             >
               {card.cta.label}
               <ArrowRight aria-hidden className="size-4 transition-transform group-hover/cta:translate-x-1" />
@@ -307,7 +307,7 @@ export function MobileMegaMenu({
       <div id={listId} hidden={!open} className="ml-3 space-y-4 border-l-2 border-secondary py-2 pl-4">
         {config.columns.map((column) => (
           <div key={column.key}>
-            <p className="px-2 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-[#0e1b3d]/50">
+            <p className="px-2 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-foreground/50">
               {column.title}
             </p>
             <ul className="mt-1">
@@ -316,7 +316,7 @@ export function MobileMegaMenu({
                   <Link
                     href={item.href}
                     onClick={onNavigate}
-                    className="block rounded-lg px-2 py-2 text-sm font-medium text-[#18181B] transition hover:bg-secondary/20 hover:text-primary"
+                    className="block rounded-lg px-2 py-2 text-sm font-medium text-foreground transition hover:bg-secondary/20 hover:text-primary"
                   >
                     {item.title}
                   </Link>

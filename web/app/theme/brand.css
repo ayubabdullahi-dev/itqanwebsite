@@ -1,0 +1,22 @@
+/*
+ * ITQAAN BRAND COLOURS: the only place they are set.
+ *
+ * Every themed colour in the public website and the admin dashboard is
+ * derived from these three values (see the semantic tokens in globals.css).
+ * Change them here (or, from Phase 5, in Admin → Brand Identity, which
+ * overrides these defaults at runtime) and the whole system follows.
+ *
+ * Never hard-code brand colours in components: use the semantic utilities
+ * (bg-primary, text-secondary-ink, bg-accent, ring-ring, …).
+ */
+:root {
+  --brand-primary: #425aa8; /* Blue */
+  --brand-secondary: #a9cf38; /* Lime */
+  --brand-accent: #0e1b3d; /* Navy */
+
+  /* Readable text on each brand colour. Brand Identity Settings will compute
+     these when colours change; the values below match the defaults. */
+  --brand-primary-foreground: #ffffff;
+  --brand-secondary-foreground: #0e1b3d;
+  --brand-accent-foreground: #ffffff;
+}

@@ -31,7 +31,7 @@ export async function generateMetadata({
 /** `params` read inside <Suspense> so moving between products stays instant. */
 export default function ProductPage({ params }: PageProps<"/products/[slug]">) {
   return (
-    <Suspense fallback={<div className="h-[32rem] bg-[color-mix(in_oklab,#0e1b3d_2%,white)]" />}>
+    <Suspense fallback={<div className="h-[32rem] bg-surface-subtle" />}>
       <ProductContent params={params} />
     </Suspense>
   );
@@ -50,17 +50,17 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
   if (!product) notFound();
 
   const Icon = product.icon;
-  const accent = { "--accent": product.accent } as CSSProperties;
+  const accent = { "--product-accent": product.accent } as CSSProperties;
   const others = PRODUCTS.filter((p) => p.slug !== product.slug);
 
   return (
-    <main className="overflow-x-clip bg-white" style={accent}>
+    <main className="overflow-x-clip bg-background" style={accent}>
       {/* Phones/tablets: horizontal sticky product bar. On xl+ the vertical
           side nav (ProductSideNav) replaces it. */}
-      <div className="sticky top-[94px] z-30 xl:hidden border-b border-[#0e1b3d]/8 bg-white/90 backdrop-blur-xl backdrop-saturate-[0.3]">
+      <div className="sticky top-[94px] z-30 xl:hidden border-b border-foreground/8 bg-card/90 backdrop-blur-xl backdrop-saturate-[0.3]">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-          <span className="flex min-w-0 items-center gap-2.5 font-semibold text-[#0e1b3d]">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-white">
+          <span className="flex min-w-0 items-center gap-2.5 font-semibold text-foreground">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--product-accent)] text-white">
               <Icon aria-hidden className="size-4" />
             </span>
             <span className="truncate">{product.name}</span>
@@ -70,7 +70,7 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
               <a
                 key={s.id}
                 href={`#${s.id}`}
-                className="rounded-full px-3 py-1.5 text-sm font-medium text-[#0e1b3d]/70 transition hover:bg-[#f3f5f9] hover:text-[#0e1b3d]"
+                className="rounded-full px-3 py-1.5 text-sm font-medium text-foreground/70 transition hover:bg-muted hover:text-foreground"
               >
                 {s.label}
               </a>
@@ -78,7 +78,7 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
           </nav>
           <Link
             href="/contact"
-            className="shrink-0 rounded-full bg-[#0e1b3d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary"
+            className="shrink-0 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary"
           >
             Request a demo
           </Link>
@@ -99,32 +99,32 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
           {/* Same panel background as the rest of the site: 2% navy, faint dots, thin green glow. */}
           <SkyBackdrop />
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-semibold text-white">
+            <span className="rounded-full bg-[var(--product-accent)] px-3 py-1 text-xs font-semibold text-white">
               {product.status}
             </span>
-            <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#0e1b3d]/70 ring-1 ring-[#0e1b3d]/10">
+            <span className="rounded-full bg-card px-3 py-1 text-xs font-semibold text-foreground/70 ring-1 ring-foreground/10">
               {product.category}
             </span>
             {product.sample && <SampleBadge />}
           </div>
           <h1 className="mx-auto mt-6 max-w-4xl text-balance text-[2.3rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-5xl lg:text-6xl">
-            <span className="text-[#0e1b3d]">{product.tagline[0]}</span>{" "}
+            <span className="text-foreground">{product.tagline[0]}</span>{" "}
             <span className="text-primary">{product.tagline[1]}</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-[#0e1b3d]/70 sm:text-lg sm:leading-8">
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-foreground/70 sm:text-lg sm:leading-8">
             {product.description}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
               href="/contact"
-              className="group inline-flex h-12 items-center gap-2 rounded-full bg-[#0e1b3d] px-7 text-base font-semibold text-white shadow-lg shadow-[#0e1b3d]/20 transition hover:bg-primary"
+              className="group inline-flex h-12 items-center gap-2 rounded-full bg-accent px-7 text-base font-semibold text-white shadow-lg shadow-ink/20 transition hover:bg-primary"
             >
               Request a demo
               <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
             </Link>
             <a
               href="#features"
-              className="inline-flex h-12 items-center rounded-full bg-white px-7 text-base font-semibold text-[#0e1b3d] ring-1 ring-[#0e1b3d]/15 transition hover:ring-[#0e1b3d]/40"
+              className="inline-flex h-12 items-center rounded-full bg-card px-7 text-base font-semibold text-foreground ring-1 ring-foreground/15 transition hover:ring-foreground/40"
             >
               See features
             </a>
@@ -140,16 +140,16 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
         <section className="mx-auto grid max-w-6xl gap-8 px-5 pt-6 sm:grid-cols-3 sm:px-8">
           {product.benefits.map((b) => (
             <div key={b.title} data-reveal>
-              <span aria-hidden className="block h-1 w-8 rounded-full bg-[var(--accent)]" />
-              <h2 className="mt-4 text-lg font-semibold text-[#0e1b3d]">{b.title}</h2>
-              <p className="mt-1.5 text-[0.95rem] leading-7 text-[#0e1b3d]/65">{b.text}</p>
+              <span aria-hidden className="block h-1 w-8 rounded-full bg-[var(--product-accent)]" />
+              <h2 className="mt-4 text-lg font-semibold text-foreground">{b.title}</h2>
+              <p className="mt-1.5 text-[0.95rem] leading-7 text-foreground/65">{b.text}</p>
             </div>
           ))}
         </section>
 
         {/* Features as split cards (Stripe style) */}
         <section id="features" aria-labelledby="features-heading" className="mx-auto max-w-6xl scroll-mt-40 px-5 pt-20 sm:px-8 sm:pt-28">
-          <h2 id="features-heading" data-reveal className="max-w-2xl text-balance text-3xl font-semibold tracking-[-0.03em] text-[#0e1b3d] sm:text-5xl">
+          <h2 id="features-heading" data-reveal className="max-w-2xl text-balance text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-5xl">
             Everything you need, <span className="text-primary">nothing you don&apos;t</span>
           </h2>
           <div className="mt-10 space-y-5">
@@ -159,16 +159,16 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
                 <article
                   key={f.title}
                   data-reveal
-                  className="grid overflow-hidden rounded-[1.75rem] ring-1 ring-[#0e1b3d]/10 md:grid-cols-2"
+                  className="grid overflow-hidden rounded-[1.75rem] ring-1 ring-foreground/10 md:grid-cols-2"
                 >
                   <div className="flex flex-col justify-center p-7 sm:p-10">
-                    <span className="flex size-11 items-center justify-center rounded-xl bg-[var(--accent)] text-white">
+                    <span className="flex size-11 items-center justify-center rounded-xl bg-[var(--product-accent)] text-white">
                       <FIcon aria-hidden className="size-5" />
                     </span>
-                    <h3 className="mt-5 text-xl font-semibold text-[#0e1b3d] sm:text-2xl">{f.title}</h3>
-                    <p className="mt-3 text-base leading-7 text-[#0e1b3d]/70">{f.text}</p>
+                    <h3 className="mt-5 text-xl font-semibold text-foreground sm:text-2xl">{f.title}</h3>
+                    <p className="mt-3 text-base leading-7 text-foreground/70">{f.text}</p>
                   </div>
-                  <div className="flex items-center justify-center bg-[#f6f8fc] p-7 sm:p-10">
+                  <div className="flex items-center justify-center bg-surface-subtle p-7 sm:p-10">
                     <FeatureSnippet kind={f.snippet} accent={product.accent} />
                   </div>
                 </article>
@@ -179,7 +179,7 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
 
         {/* Who it's for */}
         <section className="mx-auto max-w-6xl px-5 pt-20 sm:px-8 sm:pt-24">
-          <div data-reveal className="rounded-[1.75rem] bg-[#0e1b3d] p-8 text-white sm:p-10">
+          <div data-reveal className="rounded-[1.75rem] bg-accent p-8 text-white sm:p-10">
             <h2 className="text-2xl font-semibold sm:text-3xl">Who it&apos;s for</h2>
             <ul className="mt-6 flex flex-wrap gap-3">
               {product.sectors.map((s) => (
@@ -193,17 +193,17 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
 
         {/* How it works */}
         <section id="how-it-works" aria-labelledby="how-heading" className="mx-auto max-w-6xl scroll-mt-40 px-5 pt-20 sm:px-8 sm:pt-24">
-          <h2 id="how-heading" data-reveal className="text-3xl font-semibold tracking-[-0.03em] text-[#0e1b3d] sm:text-5xl">
+          <h2 id="how-heading" data-reveal className="text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-5xl">
             Up and running, <span className="text-primary">step by step</span>
           </h2>
           <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {product.steps.map((step, i) => (
-              <li key={step.title} data-reveal className="rounded-[1.5rem] bg-[#f3f5f9] p-6">
-                <span className="flex size-9 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-semibold text-white">
+              <li key={step.title} data-reveal className="rounded-[1.5rem] bg-muted p-6">
+                <span className="flex size-9 items-center justify-center rounded-full bg-[var(--product-accent)] text-sm font-semibold text-white">
                   {i + 1}
                 </span>
-                <h3 className="mt-4 font-semibold text-[#0e1b3d]">{step.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[#0e1b3d]/65">{step.text}</p>
+                <h3 className="mt-4 font-semibold text-foreground">{step.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-foreground/65">{step.text}</p>
               </li>
             ))}
           </ol>
@@ -211,23 +211,23 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
 
         {/* FAQ */}
         <section id="faq" aria-labelledby="faq-heading" className="mx-auto max-w-3xl scroll-mt-40 px-5 pt-20 sm:px-8 sm:pt-24">
-          <h2 id="faq-heading" data-reveal className="text-3xl font-semibold tracking-[-0.03em] text-[#0e1b3d] sm:text-4xl">
+          <h2 id="faq-heading" data-reveal className="text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
             Questions about {product.name.toLowerCase()}
           </h2>
-          <div className="mt-8 border-t border-[#0e1b3d]/10">
+          <div className="mt-8 border-t border-foreground/10">
             {product.faqs.map((faq) => (
-              <details key={faq.question} data-reveal className="group/faq border-b border-[#0e1b3d]/10">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left font-semibold text-[#0e1b3d] transition hover:text-primary [&::-webkit-details-marker]:hidden">
+              <details key={faq.question} data-reveal className="group/faq border-b border-foreground/10">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left font-semibold text-foreground transition hover:text-primary [&::-webkit-details-marker]:hidden">
                   {faq.question}
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#f3f5f9] transition group-open/faq:rotate-45 group-open/faq:bg-secondary">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted transition group-open/faq:rotate-45 group-open/faq:bg-secondary">
                     <Plus aria-hidden className="size-4" />
                   </span>
                 </summary>
-                <p className="pb-6 pr-12 text-[0.98rem] leading-7 text-[#0e1b3d]/70">{faq.answer}</p>
+                <p className="pb-6 pr-12 text-[0.98rem] leading-7 text-foreground/70">{faq.answer}</p>
               </details>
             ))}
           </div>
-          <p data-reveal className="mt-8 text-sm text-[#0e1b3d]/60">
+          <p data-reveal className="mt-8 text-sm text-foreground/60">
             Built and supported by our{" "}
             <Link href={product.service.href} className="font-semibold text-primary hover:underline">
               {product.service.label}
@@ -239,7 +239,7 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
         {/* Other products */}
         {others.length > 0 && (
           <section aria-labelledby="others-heading" className="mx-auto max-w-6xl px-5 pt-20 sm:px-8 sm:pt-24">
-            <h2 id="others-heading" data-reveal className="text-2xl font-semibold tracking-[-0.03em] text-[#0e1b3d] sm:text-3xl">
+            <h2 id="others-heading" data-reveal className="text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl">
               Other products
             </h2>
             <ul className="mt-8 grid gap-5 md:grid-cols-2">
@@ -249,16 +249,16 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
                   <li key={p.slug} data-reveal>
                     <Link
                       href={`/products/${p.slug}`}
-                      className="group/other flex items-center gap-5 rounded-[1.5rem] p-5 ring-1 ring-[#0e1b3d]/10 transition hover:shadow-[0_24px_50px_-30px_rgba(14,27,61,0.4)] hover:ring-[#0e1b3d]/20"
+                      className="group/other flex items-center gap-5 rounded-[1.5rem] p-5 ring-1 ring-foreground/10 transition hover:shadow-[0_24px_50px_-30px_color-mix(in_oklab,var(--ink)_40%,transparent)] hover:ring-foreground/20"
                     >
                       <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl text-white" style={{ backgroundColor: p.accent }}>
                         <PIcon aria-hidden className="size-6" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-[#0e1b3d] group-hover/other:text-primary">{p.name}</span>
-                        <span className="mt-0.5 block truncate text-sm text-[#0e1b3d]/60">{p.tagline[0]}</span>
+                        <span className="block font-semibold text-foreground group-hover/other:text-primary">{p.name}</span>
+                        <span className="mt-0.5 block truncate text-sm text-foreground/60">{p.tagline[0]}</span>
                       </span>
-                      <ArrowRight aria-hidden className={cn("size-5 shrink-0 text-[#0e1b3d]/30 transition group-hover/other:translate-x-1 group-hover/other:text-primary")} />
+                      <ArrowRight aria-hidden className={cn("size-5 shrink-0 text-foreground/30 transition group-hover/other:translate-x-1 group-hover/other:text-primary")} />
                     </Link>
                   </li>
                 );

@@ -15,21 +15,21 @@ export const metadata: Metadata = {
   description: "Ready-to-use systems from ITQAAN for education, healthcare, retail and more.",
 };
 
-const LIME_INK = "text-[color-mix(in_oklab,var(--color-secondary),#0e1b3d_18%)]";
+const LIME_INK = "text-secondary-ink";
 
 export default function ProductsPage() {
   return (
-    <main className="overflow-x-clip bg-white">
+    <main className="overflow-x-clip bg-background">
       <RevealOnScroll>
         <section className="relative isolate px-5 pb-12 pt-16 text-center sm:px-8 sm:pt-20">
           <SkyBackdrop />
-          <span className="inline-flex rounded-full bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#0e1b3d] shadow-sm ring-1 ring-[#0e1b3d]/10">
+          <span className="inline-flex rounded-full bg-card px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-foreground shadow-sm ring-1 ring-foreground/10">
             Our Products
           </span>
-          <h1 className="mx-auto mt-6 max-w-4xl text-balance text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.04em] text-[#0e1b3d] sm:text-6xl lg:text-7xl">
+          <h1 className="mx-auto mt-6 max-w-4xl text-balance text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.04em] text-foreground sm:text-6xl lg:text-7xl">
             Ready-made systems, built for <span className={LIME_INK}>how you work</span>
           </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-[#0e1b3d]/70 sm:text-xl sm:leading-8">
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-foreground/70 sm:text-xl sm:leading-8">
             Proven software for schools, clinics, shops and more, set up for
             your organization and supported by our team.
           </p>
@@ -65,16 +65,16 @@ export default function ProductsPage() {
                     </span>
                     {product.sample && <SampleBadge />}
                   </div>
-                  <h2 className="mt-5 text-3xl font-semibold tracking-[-0.03em] text-[#0e1b3d] sm:text-[2.6rem]">
+                  <h2 className="mt-5 text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-[2.6rem]">
                     {product.name}
                   </h2>
                   <p className="mt-4 text-lg leading-8 sm:text-xl">
-                    <span className="font-medium text-[#0e1b3d]">{product.tagline[0]}</span>{" "}
-                    <span className="text-[#0e1b3d]/55">{product.tagline[1]}</span>
+                    <span className="font-medium text-foreground">{product.tagline[0]}</span>{" "}
+                    <span className="text-foreground/55">{product.tagline[1]}</span>
                   </p>
                   <ul className="mt-6 flex flex-wrap gap-2">
                     {product.sectors.map((s) => (
-                      <li key={s} className="rounded-full bg-[#f3f5f9] px-3 py-1 text-sm text-[#0e1b3d]/70">
+                      <li key={s} className="rounded-full bg-muted px-3 py-1 text-sm text-foreground/70">
                         {s}
                       </li>
                     ))}
@@ -82,14 +82,14 @@ export default function ProductsPage() {
                   <div className="mt-8 flex flex-wrap gap-3">
                     <Link
                       href={`/products/${product.slug}`}
-                      className="group inline-flex h-12 items-center gap-2 rounded-full bg-[#0e1b3d] px-6 text-sm font-semibold text-white transition hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      className="group inline-flex h-12 items-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-white transition hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                       View product
                       <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
                     </Link>
                     <Link
                       href="/contact"
-                      className="inline-flex h-12 items-center rounded-full px-6 text-sm font-semibold text-[#0e1b3d] ring-1 ring-[#0e1b3d]/15 transition hover:ring-[#0e1b3d]/40"
+                      className="inline-flex h-12 items-center rounded-full px-6 text-sm font-semibold text-foreground ring-1 ring-foreground/15 transition hover:ring-foreground/40"
                     >
                       Request a demo
                     </Link>

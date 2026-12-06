@@ -68,7 +68,7 @@ function BarLink({
   );
 
   const shared = cn(
-    "rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#651416]",
+    "rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-accent",
     className
   );
 
@@ -148,7 +148,7 @@ export function ContactBar() {
               nativeButton={false}
               size="sm"
               variant="secondary"
-              className="h-8 bg-white font-semibold text-[#651416] hover:bg-white/90"
+              className="h-8 bg-white font-semibold text-accent hover:bg-white/90"
             >
               {CTA.label}
             </Button>

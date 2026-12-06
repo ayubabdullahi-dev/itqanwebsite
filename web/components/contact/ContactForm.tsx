@@ -2,6 +2,7 @@
 
 import type { FormEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { Input, Label, Textarea } from "@/components/ui/input";
 
 export default function ContactForm() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -28,58 +29,52 @@ export default function ContactForm() {
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
           Contact
         </p>
-        <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
+        <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           Let us know how we can help
         </h2>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-3xl border border-white bg-white p-6 shadow-[0_18px_60px_rgba(27,39,71,0.09)] sm:p-9"
+        className="rounded-3xl border border-card bg-card p-6 shadow-[0_18px_60px_color-mix(in_oklab,var(--ink)_9%,transparent)] sm:p-9"
       >
         <div className="grid gap-5 sm:grid-cols-2">
-          <label className="grid gap-2 text-sm font-medium text-slate-700">
+          <Label>
             Your name
-            <input
-              autoComplete="name"
-              className="h-11 rounded-full border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-4 focus:ring-primary/10"
-              name="name"
-              placeholder="Name"
-              required
-            />
-          </label>
-          <label className="grid gap-2 text-sm font-medium text-slate-700">
+            <Input shape="pill" autoComplete="name" name="name" placeholder="Name" required />
+          </Label>
+          <Label>
             Your email
-            <input
+            <Input
+              shape="pill"
               autoComplete="email"
-              className="h-11 rounded-full border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-4 focus:ring-primary/10"
               name="email"
               placeholder="Email"
               required
               type="email"
             />
-          </label>
+          </Label>
         </div>
 
-        <label className="mt-5 grid gap-2 text-sm font-medium text-slate-700">
+        <Label className="mt-5">
           Message
-          <textarea
-            className="min-h-36 resize-y rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-4 focus:ring-primary/10"
+          <Textarea
+            shape="pill"
             name="message"
             placeholder="How can we help?"
             required
             rows={5}
           />
-        </label>
+        </Label>
 
         <div className="mt-6 flex flex-col items-center gap-3">
           <Button
-            className="h-11 min-w-36 rounded-full bg-primary px-6 text-white hover:bg-primary/90"
+            className="h-11 min-w-36 rounded-full bg-primary px-6 text-primary-foreground hover:bg-primary/90"
             type="submit"
           >
             Contact us
           </Button>
-          <p className="text-center text-xs leading-5 text-slate-500">
+          <p className="text-center text-xs leading-5 text-foreground/60">
             Submitting opens your email app to send the message to our team.
           </p>
         </div>

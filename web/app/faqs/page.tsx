@@ -26,7 +26,7 @@ export default function FaqsPage() {
   };
 
   return (
-    <main className="bg-white">
+    <main className="bg-background">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -37,13 +37,13 @@ export default function FaqsPage() {
       <section className="relative isolate px-5 pb-20 pt-16 sm:px-8 sm:pb-24 sm:pt-20">
         <SkyBackdrop />
         <div className="text-center">
-          <span className="inline-flex rounded-full bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#0e1b3d] shadow-sm ring-1 ring-[#0e1b3d]/10">
+          <span className="inline-flex rounded-full bg-card px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-foreground shadow-sm ring-1 ring-foreground/10">
             FAQs
           </span>
-          <h1 className="mx-auto mt-6 max-w-3xl text-balance text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.04em] text-[#0e1b3d] sm:text-6xl">
+          <h1 className="mx-auto mt-6 max-w-3xl text-balance text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.04em] text-foreground sm:text-6xl">
             Frequently asked questions
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-[#0e1b3d]/70 sm:text-lg">
+          <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-foreground/70 sm:text-lg">
             {FAQ_COUNT} quick answers about our services, projects, pricing and
             support.
           </p>

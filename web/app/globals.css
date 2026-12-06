@@ -1,81 +1,176 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./theme/brand.css";
 
-@custom-variant dark (&:is(.dark *));
+/*
+ * Dark mode is class-based: `.dark` on <html>. A `.theme-light` /
+ * `.theme-dark` element pins its subtree to one mode (e.g. the product
+ * mock-up illustrations, which always show a light app screen, or a
+ * side-by-side preview in Brand Identity Settings).
+ */
+@custom-variant dark (&:where(.dark, .dark *, .theme-dark, .theme-dark *):not(:where(.theme-light, .theme-light *)));
 
-:root {
-  --primary-color: #425aa8;
-  --secondary-color: #a9cf38;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+/* ---------------------------------------------------------------------------
+ * Semantic tokens: LIGHT. Components use only these (never hex values).
+ * Brand colours come from theme/brand.css; neutrals are defined here.
+ * ------------------------------------------------------------------------- */
+:root,
+.theme-light {
+  color-scheme: light;
+
+  /* Neutral ink (D1b): readable text, independent of the editable Accent. */
+  --ink: #0e1b3d;
+
+  --background: #ffffff;
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+
+  --primary: var(--brand-primary);
+  --primary-foreground: var(--brand-primary-foreground);
+  --secondary: var(--brand-secondary);
+  --secondary-foreground: var(--brand-secondary-foreground);
+  /* Lime that stays readable as text on light backgrounds. */
+  --secondary-ink: color-mix(in oklab, var(--brand-secondary), var(--ink) 18%);
+  --accent: var(--brand-accent);
+  --accent-foreground: var(--brand-accent-foreground);
+
+  --muted: #f3f5f9;
+  --muted-foreground: color-mix(in oklab, var(--ink) 65%, white);
+  /* The soft "panel" section background. */
+  --surface-subtle: color-mix(in oklab, var(--ink) 2%, white);
+
+  --border: color-mix(in oklab, var(--ink) 10%, white);
+  --input: color-mix(in oklab, var(--ink) 15%, white);
+  --ring: var(--brand-primary);
+
+  /* Status colours: semantic, independent of the brand. */
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --destructive-foreground: #ffffff;
+  --success: oklch(0.52 0.13 150);
+  --success-foreground: #ffffff;
+  --warning: oklch(0.8 0.16 80);
+  --warning-foreground: var(--ink);
+  --info: oklch(0.55 0.14 245);
+  --info-foreground: #ffffff;
+
+  --chart-1: var(--brand-primary);
+  --chart-2: var(--brand-secondary);
+  --chart-3: var(--brand-accent);
+  --chart-4: color-mix(in oklab, var(--brand-primary) 55%, white);
+  --chart-5: color-mix(in oklab, var(--brand-secondary) 55%, white);
+
+  --sidebar: var(--surface-subtle);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--muted);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+}
+
+/* ---------------------------------------------------------------------------
+ * Semantic tokens: DARK. Same three brand colours; only surfaces, text,
+ * borders and contrast-sensitive values change.
+ * ------------------------------------------------------------------------- */
+.dark,
+.theme-dark {
+  color-scheme: dark;
+
+  --background: color-mix(in oklab, var(--ink), black 45%);
+  --foreground: color-mix(in oklab, white 92%, var(--ink));
+  --card: color-mix(in oklab, var(--ink), black 22%);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+
+  /* Lighter primary so links stay readable on dark surfaces; buttons
+     switch to dark text to keep contrast. */
+  --primary: color-mix(in oklab, var(--brand-primary), white 32%);
+  --primary-foreground: var(--ink);
+  --secondary: var(--brand-secondary);
+  --secondary-foreground: var(--brand-secondary-foreground);
+  --secondary-ink: var(--brand-secondary);
+  --accent: color-mix(in oklab, var(--brand-accent), white 14%);
+  --accent-foreground: var(--brand-accent-foreground);
+
+  --muted: color-mix(in oklab, white 7%, var(--background));
+  --muted-foreground: color-mix(in oklab, var(--foreground) 72%, var(--background));
+  --surface-subtle: color-mix(in oklab, white 3%, var(--background));
+
+  --border: color-mix(in oklab, white 13%, var(--background));
+  --input: color-mix(in oklab, white 18%, var(--background));
+  --ring: var(--primary);
+
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: var(--ink);
+  --success: oklch(0.72 0.15 150);
+  --success-foreground: var(--ink);
+  --warning: oklch(0.82 0.15 80);
+  --warning-foreground: var(--ink);
+  --info: oklch(0.72 0.12 245);
+  --info-foreground: var(--ink);
+
+  --chart-4: color-mix(in oklab, var(--brand-primary) 60%, var(--background));
+  --chart-5: color-mix(in oklab, var(--brand-secondary) 60%, var(--background));
+
+  --sidebar: var(--card);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-primary: var(--primary-color);
-  --color-secondary: var(--secondary-color);
-  --font-sans: var(--font-inter), sans-serif;
-  --font-display: var(--font-poppins), sans-serif;
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-ink: var(--secondary-ink);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-ink: var(--ink);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Typography: Inter for text, Poppins for headings (D2). */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-display);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -85,8 +180,42 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Header surfaces animated by GSAP (components/Header.tsx). GSAP tweens the
+   opacity variables; the colours come from the theme, so the frosted bar
+   and the links pill are correct in light and dark mode. */
+@layer components {
+  .header-bar {
+    --bar-bg: 0;
+    --bar-border: 0;
+    background-color: color-mix(in oklab, var(--card) calc(var(--bar-bg) * 100%), transparent);
+    border-color: color-mix(in oklab, var(--primary) calc(var(--bar-border) * 100%), transparent);
+  }
+  .header-links-pill {
+    --pill-bg: 1;
+    background-color: color-mix(in oklab, var(--card) calc(var(--pill-bg) * 100%), transparent);
+  }
+}
+
+/* Hero (D17): in dark mode, "Auto" shows the night sky from the first paint,
+   before React hydrates. Explicit Day/Dawn choices still win. */
+.dark [data-hero-mode="auto"] .hero-night-sky {
+  opacity: 1;
+}
+
+/* Unlayered on purpose (as before): headings always use the display font,
+   even when a utility class sets another family. */
+/* Typography (D2): Inter for text, Poppins for headings. */
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 h1,
@@ -95,51 +224,5 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-poppins), sans-serif;
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-  html {
-    @apply font-sans;
-  }
+  font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 }

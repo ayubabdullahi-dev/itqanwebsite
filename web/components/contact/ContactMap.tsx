@@ -13,17 +13,17 @@ export default function ContactMap() {
         </p>
         <h2
           id="office-map-title"
-          className="mt-3 font-display text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl"
+          className="mt-3 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
         >
           Find our office
         </h2>
-        <p className="mt-2 inline-flex items-center gap-2 text-sm text-slate-600">
+        <p className="mt-2 inline-flex items-center gap-2 text-sm text-foreground/70">
           <MapPin aria-hidden="true" className="size-4 text-primary" />
           HQ, Reef Tower, Shangaani, Mogadishu, Somalia
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-slate-100 bg-white p-2 shadow-[0_18px_60px_rgba(27,39,71,0.09)]">
+      <div className="overflow-hidden rounded-3xl border border-foreground/6 bg-card p-2 shadow-[0_18px_60px_color-mix(in_oklab,var(--ink)_9%,transparent)]">
         <iframe
           title="Google Map showing Reef Tower, Shangaani, Mogadishu"
           src={mapEmbedUrl}

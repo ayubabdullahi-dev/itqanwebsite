@@ -18,11 +18,11 @@ export type Category = "Insight" | "Software" | "Cloud" | "Security" | "Business
 
 /** Pill colours per category, all from the ITQAAN palette. */
 export const CATEGORY_STYLES: Record<Category, string> = {
-  Insight: "bg-secondary text-[#0e1b3d]",
+  Insight: "bg-secondary text-secondary-foreground",
   Software: "bg-primary text-white",
   Cloud: "bg-[#0171e3] text-white",
-  Security: "bg-[#0e1b3d] text-white",
-  Business: "bg-[color-mix(in_oklab,var(--color-secondary),#0e1b3d_35%)] text-white",
+  Security: "bg-accent text-white",
+  Business: "bg-[color-mix(in_oklab,var(--color-secondary),var(--ink)_35%)] text-white",
 };
 
 export type Block =

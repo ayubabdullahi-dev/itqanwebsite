@@ -9,7 +9,7 @@ export default function HomeBlog() {
   if (posts.length === 0) return null;
 
   return (
-    <section aria-labelledby="home-blog-heading" className="bg-white py-20 sm:py-28">
+    <section aria-labelledby="home-blog-heading" className="bg-background py-20 sm:py-28">
       <RevealOnScroll>
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           <SectionIntro

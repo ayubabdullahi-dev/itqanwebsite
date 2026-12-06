@@ -21,7 +21,7 @@ export default function ServicesSection() {
     <section
       ref={rootRef}
       aria-labelledby="services-heading"
-      className="bg-white py-20 sm:py-28"
+      className="bg-background py-20 sm:py-28"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         {/* Intro: heading on the left, short paragraph on the right */}
@@ -29,7 +29,7 @@ export default function ServicesSection() {
           <div>
             <p
               data-reveal
-              className="flex items-center gap-2 text-sm font-medium text-[#0e1b3d]/70"
+              className="flex items-center gap-2 text-sm font-medium text-foreground/70"
             >
               <span aria-hidden className="size-2 rounded-full bg-secondary" />
               What We Do
@@ -37,17 +37,17 @@ export default function ServicesSection() {
             <h2
               id="services-heading"
               data-reveal
-              className="mt-4 text-balance text-[2.1rem] font-semibold leading-[1.1] tracking-[-0.03em] text-[#0e1b3d] sm:text-5xl lg:text-[3.4rem]"
+              className="mt-4 text-balance text-[2.1rem] font-semibold leading-[1.1] tracking-[-0.03em] text-foreground sm:text-5xl lg:text-[3.4rem]"
             >
               Solutions built to power{" "}
-              <span className="text-[color-mix(in_oklab,var(--color-secondary),#0e1b3d_18%)]">
+              <span className="text-secondary-ink">
                 your growth
               </span>
             </h2>
           </div>
           <p
             data-reveal
-            className="max-w-xl text-base leading-7 text-[#0e1b3d]/70 sm:text-lg sm:leading-8 lg:pb-2"
+            className="max-w-xl text-base leading-7 text-foreground/70 sm:text-lg sm:leading-8 lg:pb-2"
           >
             From custom software to cloud infrastructure, our team designs,
             builds and supports the technology your organization runs on, so
@@ -72,7 +72,7 @@ export default function ServicesSection() {
         <div data-reveal className="mt-12 flex justify-center sm:mt-14">
           <Link
             href="/services"
-            className="group inline-flex h-12 items-center gap-2.5 rounded-full border border-[#0e1b3d]/15 px-7 text-base font-semibold text-[#0e1b3d] transition hover:border-[#0e1b3d] hover:bg-[#0e1b3d] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            className="group inline-flex h-12 items-center gap-2.5 rounded-full border border-foreground/15 px-7 text-base font-semibold text-foreground transition hover:border-accent hover:bg-accent hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
           >
             Explore All Services
             <ArrowRight

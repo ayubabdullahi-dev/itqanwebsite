@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useSiteDarkMode } from "@/components/theme/useSiteDarkMode";
 import { cn } from "@/lib/utils";
 import collaboration from "@/public/images/hero/collaboration.jpg";
 import type { HeroWeather, WeatherCondition } from "@/app/api/weather/route";
@@ -52,7 +53,9 @@ const SERVICES: { title: string; icon: LucideIcon }[] = [
 ];
 /* -------------------------------------------- */
 
-const NAVY = "text-[#0e1b3d]";
+// The hero paints its own sky (day, dawn, night) in every site theme, so its
+// dark text uses the fixed navy ink rather than the theme foreground.
+const NAVY = "text-ink";
 
 /**
  * Elements GSAP reveals on load start hidden, but this CSS safety net
@@ -167,9 +170,13 @@ export default function Hero() {
   const weather = useVisitorWeather();
   const live = weather.status === "on" ? weather.data : null;
 
+  const siteDark = useSiteDarkMode();
+
   // Auto follows the clock; with live weather on, the real day/night wins.
+  // In the site's dark mode, Auto always shows the night sky (D17).
   let auto: Atmosphere = localTime;
   if (live) auto = live.isDay ? (localTime === "night" ? "day" : localTime) : "night";
+  if (siteDark) auto = "night";
   const atmosphere: Atmosphere = mode === "auto" ? auto : mode;
   const condition = live?.condition ?? "none";
   const stormy = condition === "rain" || condition === "storm";
@@ -180,6 +187,8 @@ export default function Hero() {
       ref={rootRef}
       aria-labelledby="hero-heading"
       data-atmosphere={atmosphere}
+      // Lets CSS show the night sky from the very first paint in dark mode.
+      data-hero-mode={mode}
       data-weather={condition}
       // Day and night skies are dark enough for white text; dawn is not,
       // unless rain clouds have darkened it.
@@ -247,7 +256,7 @@ export default function Hero() {
           <p
             data-reveal="text"
             className={cn(
-              "mx-auto mt-6 max-w-2xl text-base leading-7 text-[#0e1b3d]/75 transition-colors duration-700 group-data-[tone=light]/sky:text-white/90 group-data-[tone=light]/sky:[text-shadow:0_1px_14px_rgba(1,50,120,0.35)] sm:text-xl sm:leading-8",
+              "mx-auto mt-6 max-w-2xl text-base leading-7 text-ink/75 transition-colors duration-700 group-data-[tone=light]/sky:text-white/90 group-data-[tone=light]/sky:[text-shadow:0_1px_14px_rgba(1,50,120,0.35)] sm:text-xl sm:leading-8",
               REVEAL
             )}
           >
@@ -269,7 +278,7 @@ export default function Hero() {
             <Button
               render={<Link href={PRIMARY_CTA.href} />}
               nativeButton={false}
-              className="group h-12 gap-2.5 rounded-full bg-[#0e1b3d] px-7 text-base font-semibold text-white shadow-lg shadow-[#0e1b3d]/20 duration-500 hover:bg-primary focus-visible:ring-primary/50 group-data-[tone=light]/sky:bg-white group-data-[tone=light]/sky:text-[#0e1b3d] group-data-[tone=light]/sky:hover:bg-secondary sm:h-14 sm:px-8 sm:text-lg"
+              className="group h-12 gap-2.5 rounded-full bg-accent px-7 text-base font-semibold text-white shadow-lg shadow-ink/20 duration-500 hover:bg-primary focus-visible:ring-primary/50 group-data-[tone=light]/sky:bg-white group-data-[tone=light]/sky:text-ink group-data-[tone=light]/sky:hover:bg-secondary sm:h-14 sm:px-8 sm:text-lg"
             >
               {PRIMARY_CTA.label}
               <ArrowRight
@@ -376,7 +385,7 @@ function ShowcasePhoto() {
     >
       <div
         data-hero-photo
-        className="relative origin-top rounded-[1.75rem] bg-white/55 p-2 shadow-[0_40px_80px_-30px_rgba(14,27,61,0.45)] ring-1 ring-white/80 backdrop-blur-sm will-change-transform motion-safe:[transform:rotateX(14deg)_scale(0.9)_translateY(-2%)] sm:p-2.5"
+        className="relative origin-top rounded-[1.75rem] bg-white/55 p-2 dark:bg-card/60 dark:ring-white/10 shadow-[0_40px_80px_-30px_color-mix(in_oklab,var(--ink)_45%,transparent)] ring-1 ring-white/80 backdrop-blur-sm will-change-transform motion-safe:[transform:rotateX(14deg)_scale(0.9)_translateY(-2%)] sm:p-2.5"
       >
         <div className="relative overflow-hidden rounded-[1.35rem]">
           <Image
@@ -388,7 +397,7 @@ function ShowcasePhoto() {
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-1/2 bg-linear-to-t from-[#0e1b3d]/55 to-transparent sm:block"
+            className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-1/2 bg-linear-to-t from-ink/55 to-transparent sm:block"
           />
         </div>
 
@@ -402,13 +411,13 @@ function ShowcasePhoto() {
                 key={title}
                 data-chip
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold shadow-sm ring-1 ring-[#0e1b3d]/5 backdrop-blur sm:px-4 sm:py-2 sm:text-sm sm:ring-0",
+                  "inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold shadow-sm ring-1 ring-foreground/5 backdrop-blur sm:px-4 sm:py-2 sm:text-sm sm:ring-0",
                   NAVY
                 )}
               >
                 <Icon
                   aria-hidden
-                  className="size-4 text-[color-mix(in_oklab,var(--color-secondary),#0e1b3d_15%)]"
+                  className="size-4 text-[color-mix(in_oklab,var(--color-secondary),var(--ink)_15%)]"
                   strokeWidth={2}
                 />
                 {title}
@@ -433,7 +442,10 @@ function SkyBackground() {
       <div className="absolute inset-0 bg-[linear-gradient(180deg,#0171e3_0%,#56a3fb_38%,#acccea_64%,#e9f1fa_84%,#ffffff_96%)]" />
       {/* Dawn and night skies crossfade over the day sky */}
       <div className="absolute inset-0 bg-[linear-gradient(180deg,#6f83c9_0%,#9fb2e0_26%,#cfe0a6_56%,#e9f3c9_76%,#ffffff_100%)] opacity-0 transition-opacity duration-1000 ease-out group-data-[atmosphere=dawn]/sky:opacity-100 motion-reduce:transition-none" />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,#070f2b_0%,#13235a_24%,#2c418f_48%,#6f84c8_72%,#dfe5f5_90%,#ffffff_100%)] opacity-0 transition-opacity duration-1000 ease-out group-data-[atmosphere=night]/sky:opacity-100 motion-reduce:transition-none" />
+      <div className="hero-night-sky absolute inset-0 bg-[linear-gradient(180deg,#070f2b_0%,#13235a_24%,#2c418f_48%,#6f84c8_72%,#dfe5f5_90%,#ffffff_100%)] opacity-0 transition-opacity duration-1000 ease-out group-data-[atmosphere=night]/sky:opacity-100 motion-reduce:transition-none" />
+
+      {/* Dark mode: melt the sky into the dark page instead of into white */}
+      <div className="absolute inset-x-0 bottom-0 hidden h-[42%] bg-linear-to-b from-transparent via-background/70 to-background dark:block" />
 
       {/* Film grain over every sky, so the gradients never look flat or band */}
       <div
@@ -476,7 +488,7 @@ function SkyBackground() {
       {/* Slow-drifting colour blobs that keep the sky alive */}
       <div
         data-hero-blob
-        className="absolute -left-[10%] top-[4%] size-[36rem] rounded-full bg-[radial-gradient(closest-side,rgba(66,90,168,0.22),transparent)] blur-2xl"
+        className="absolute -left-[10%] top-[4%] size-[36rem] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--primary)_22%,transparent),transparent)] blur-2xl"
       />
       <div
         data-hero-blob
@@ -484,7 +496,7 @@ function SkyBackground() {
       />
       <div
         data-hero-blob
-        className="absolute bottom-[8%] left-[25%] size-[40rem] rounded-full bg-[radial-gradient(closest-side,rgba(169,207,56,0.22),transparent)] blur-3xl"
+        className="absolute bottom-[8%] left-[25%] size-[40rem] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--secondary)_22%,transparent),transparent)] blur-3xl"
       />
 
       {/* Clouds on both sides, dimmed into a lavender haze at night */}

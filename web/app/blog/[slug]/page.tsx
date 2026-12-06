@@ -31,7 +31,7 @@ export async function generateMetadata({
  */
 export default function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {
   return (
-    <Suspense fallback={<div className="h-[28rem] bg-[color-mix(in_oklab,#0e1b3d_2%,white)]" />}>
+    <Suspense fallback={<div className="h-[28rem] bg-surface-subtle" />}>
       <Article params={params} />
     </Suspense>
   );
@@ -47,7 +47,7 @@ async function Article({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
     .slice(0, 3);
 
   return (
-    <main className="bg-white">
+    <main className="bg-background">
       <RevealOnScroll>
         {/* Sky header */}
         <header className="relative isolate overflow-hidden px-5 pb-10 pt-14 text-center sm:px-8 sm:pt-20">
@@ -55,20 +55,20 @@ async function Article({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
           <div className="mx-auto max-w-3xl">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-[#0e1b3d] shadow-sm ring-1 ring-[#0e1b3d]/10 transition hover:ring-[#0e1b3d]/25 focus-visible:outline-2 focus-visible:outline-primary"
+              className="inline-flex items-center gap-2 rounded-full bg-card px-4 py-1.5 text-sm font-semibold text-foreground shadow-sm ring-1 ring-foreground/10 transition hover:ring-foreground/25 focus-visible:outline-2 focus-visible:outline-primary"
             >
               <ArrowLeft aria-hidden className="size-4" />
               All articles
             </Link>
-            <h1 className="mt-6 text-balance text-[2.3rem] font-semibold leading-[1.08] tracking-[-0.035em] text-[#0e1b3d] sm:text-5xl lg:text-[3.4rem]">
+            <h1 className="mt-6 text-balance text-[2.3rem] font-semibold leading-[1.08] tracking-[-0.035em] text-foreground sm:text-5xl lg:text-[3.4rem]">
               {post.title}
             </h1>
-            <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-[#0e1b3d]/70 sm:text-xl sm:leading-8">
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-foreground/70 sm:text-xl sm:leading-8">
               {post.excerpt}
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
               <Author post={post} />
-              <span className="inline-flex items-center gap-1.5 text-sm text-[#0e1b3d]/60">
+              <span className="inline-flex items-center gap-1.5 text-sm text-foreground/60">
                 <Clock aria-hidden className="size-4" />
                 {readingTime(post)} min read
               </span>
@@ -82,20 +82,20 @@ async function Article({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
               placeholder="blur"
               priority
               sizes="(min-width: 1024px) 1024px, 100vw"
-              className="aspect-[16/9] w-full rounded-[2rem] object-cover shadow-[0_30px_70px_-35px_rgba(14,27,61,0.5)]"
+              className="aspect-[16/9] w-full rounded-[2rem] object-cover shadow-[0_30px_70px_-35px_color-mix(in_oklab,var(--ink)_50%,transparent)]"
             />
             <CategoryPill category={post.category} className="absolute right-4 top-4 sm:right-6 sm:top-6" />
           </div>
         </header>
 
         {/* Body: narrow column for comfortable reading */}
-        <article className="mx-auto max-w-[42rem] px-5 pb-6 pt-8 text-[1.075rem] leading-[1.75] text-[#0e1b3d]/80 sm:px-0 sm:text-lg">
+        <article className="mx-auto max-w-[42rem] px-5 pb-6 pt-8 text-[1.075rem] leading-[1.75] text-foreground/80 sm:px-0 sm:text-lg">
           <ArticleBody blocks={post.body} />
         </article>
 
         {more.length > 0 && (
           <section aria-labelledby="more-heading" className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 sm:pt-24">
-            <h2 id="more-heading" data-reveal className="text-2xl font-semibold tracking-[-0.03em] text-[#0e1b3d] sm:text-3xl">
+            <h2 id="more-heading" data-reveal className="text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl">
               More articles
             </h2>
             <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
