@@ -1,0 +1,63 @@
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+import express, { type Express } from "express";
+import helmet from "helmet";
+import { pinoHttp } from "pino-http";
+
+import type { Env } from "./config/env.js";
+import type { Logger } from "./lib/logger.js";
+import type { DatabaseProbe } from "./lib/prisma.js";
+import { errorHandler, notFound } from "./middleware/error-handler.js";
+import { originGuard } from "./middleware/origin.js";
+import { healthRouter } from "./routes/health.js";
+
+/** api/package.json version (same relative path from src/ and dist/). */
+const VERSION: string = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
+
+const REQUEST_ID = /^[A-Za-z0-9._-]{8,128}$/;
+
+export type AppDeps = {
+  env: Env;
+  logger: Logger;
+  /** null until DATABASE_URL is configured. */
+  db: DatabaseProbe | null;
+};
+
+/**
+ * Builds the Express application. Kept free of `listen()` and process
+ * handling so tests can exercise it directly with supertest.
+ *
+ * Order matters: security headers and origin checks run before anything
+ * reads the body; routes come next; the 404 and error handlers are last.
+ */
+export function createApp({ env, logger, db }: AppDeps): Express {
+  const app = express();
+
+  app.disable("x-powered-by");
+  app.set("trust proxy", env.TRUST_PROXY);
+
+  app.use(
+    pinoHttp({
+      logger,
+      // Reuse a sane incoming request id (from a proxy) or create one, and echo it back.
+      genReqId: (req, res) => {
+        const incoming = req.headers["x-request-id"];
+        const id = typeof incoming === "string" && REQUEST_ID.test(incoming) ? incoming : randomUUID();
+        res.setHeader("X-Request-Id", id);
+        return id;
+      },
+      customLogLevel: (_req, res, err) => (err || res.statusCode >= 500 ? "error" : res.statusCode >= 400 ? "warn" : "info"),
+      autoLogging: { ignore: (req) => req.url === "/api/health" },
+    })
+  );
+  app.use(helmet());
+  app.use(originGuard(env.CORS_ORIGINS));
+  app.use(express.json({ limit: env.JSON_BODY_LIMIT }));
+
+  app.use("/api", healthRouter({ env, db, version: VERSION }));
+
+  app.use(notFound);
+  app.use(errorHandler);
+  return app;
+}

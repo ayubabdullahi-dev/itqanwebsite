@@ -1,0 +1,15 @@
+// ITQAAN database schema (PostgreSQL on Neon).
+//
+// Models are added phase by phase (see docs/PHASE_0_PROJECT_DISCOVERY.md §9):
+// Phase 3 adds User and RefreshToken, Phase 4 Media, Phase 5 BrandSettings,
+// and so on. Phase 2 only sets up the client and the connection.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}

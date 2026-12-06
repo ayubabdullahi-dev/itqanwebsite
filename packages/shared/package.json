@@ -1,0 +1,29 @@
+{
+  "name": "@itqaan/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Code shared by the ITQAAN website, admin dashboard and API: Zod schemas, types, brand defaults and colour helpers.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "@types/node": "26.6.11"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "itqaan",
+  "private": true,
+  "description": "ITQAAN Technology Solutions: website (web/), REST API (api/) and shared code (packages/).",
+  "workspaces": [
+    "packages/*",
+    "api"
+  ],
+  "scripts": {
+    "build": "npm run build -w @itqaan/shared && npm run build -w @itqaan/api",
+    "dev:api": "npm run dev -w @itqaan/api",
+    "test": "npm run test -w @itqaan/shared && npm run test -w @itqaan/api",
+    "typecheck": "npm run build -w @itqaan/shared && npm run typecheck -w @itqaan/api"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true
+  }
+}
