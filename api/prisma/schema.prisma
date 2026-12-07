@@ -51,6 +51,7 @@ model User {
   uploads       Media[]
   brandUpdates  BrandSettings[]
   productUpdates Product[]
+  subProductUpdates SubProduct[]
 
   @@map("users")
 }
@@ -116,6 +117,8 @@ model Media {
   brandLogoDarkFor BrandSettings[] @relation("BrandLogoDark")
   productCovers    Product[]       @relation("ProductCover")
   productImages    ProductImage[]
+  subProductCovers SubProduct[]      @relation("SubProductCover")
+  subProductImages SubProductImage[]
 
   @@index([createdAt])
   @@index([purpose])
@@ -191,6 +194,7 @@ model Product {
   coverMediaId       String?
   cover              Media?           @relation("ProductCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
   screenshots        ProductImage[]
+  subProducts        SubProduct[]
   seoTitle           String           @default("") @db.VarChar(70)
   seoDescription     String           @default("") @db.VarChar(170)
   sortOrder          Int              @default(0)
@@ -216,4 +220,51 @@ model ProductImage {
   @@unique([productId, mediaId])
   @@index([mediaId])
   @@map("product_images")
+}
+
+/// Product modules (sub-products, Phase 7, decision D4), e.g. "Fees & payments"
+/// in the School Management System. Each has its own page at
+/// /products/<product>/<module>. Deleted together with their product.
+model SubProduct {
+  id             String            @id @default(cuid())
+  productId      String
+  product        Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name           String            @db.VarChar(80)
+  slug           String            @db.VarChar(80)
+  status         PublishStatus     @default(DRAFT)
+  publishedAt    DateTime?
+  icon           String            @db.VarChar(40)
+  summary        String            @db.VarChar(160)
+  description    String            @db.VarChar(1000)
+  /// JSON validated by subProductInputSchema in @itqaan/shared.
+  features       Json              @default("[]")
+  faqs           Json              @default("[]")
+  coverMediaId   String?
+  cover          Media?            @relation("SubProductCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  screenshots    SubProductImage[]
+  seoTitle       String            @default("") @db.VarChar(70)
+  seoDescription String            @default("") @db.VarChar(170)
+  sortOrder      Int               @default(0)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  updatedById    String?
+  updatedBy      User?             @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@unique([productId, slug])
+  @@index([productId, status, sortOrder])
+  @@map("sub_products")
+}
+
+model SubProductImage {
+  id           String     @id @default(cuid())
+  subProductId String
+  subProduct   SubProduct @relation(fields: [subProductId], references: [id], onDelete: Cascade)
+  mediaId      String
+  media        Media      @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  caption      String     @default("") @db.VarChar(200)
+  sortOrder    Int        @default(0)
+
+  @@unique([subProductId, mediaId])
+  @@index([mediaId])
+  @@map("sub_product_images")
 }

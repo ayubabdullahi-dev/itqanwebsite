@@ -150,6 +150,21 @@ The database stays on Neon; Supabase is used for file storage only.
 - **Web addresses (slugs)** are unique; a duplicate gets a 409 `slug_taken`.
 - **Sample products:** `npm run products:import-samples -w @itqaan/api` imports the three sample products (marked "Sample") into an empty catalogue, so the site shows what it showed before Phase 6. It does nothing if products already exist. Replace them with the real products before launch.
 
+## Product modules (Phase 7)
+
+A module (sub-product, decision D4) is part of a product, such as "Fees & payments" in the School Management System. Published modules are listed on their product's page and each has its own page at `/products/<product>/<module>`.
+
+| Method | Path | Who | |
+|---|---|---|---|
+| `GET` `POST` | `/api/admin/sub-products` | ADMIN, EDITOR | List (`productId`, `status`, `search`) / create |
+| `GET` `PUT` | `/api/admin/sub-products/:id` | ADMIN, EDITOR | Read / update (including status) |
+| `DELETE` | `/api/admin/sub-products/:id` | ADMIN | Delete |
+
+- Published modules are included with each published product in `GET /api/products` and `GET /api/products/:slug` (`modules`, in display order). A module only appears on the website while its product is published.
+- Same `DRAFT` → `PUBLISHED` → `ARCHIVED` workflow as products; publishing needs at least one feature.
+- A module's web address is unique within its product (two products can each have a `fees` module).
+- Deleting a product deletes its modules. Images a module uses can't be deleted from the media library.
+
 ## Conventions
 
 - **Errors:** every error response is `{ "error": { "code", "message", "details?" } }`

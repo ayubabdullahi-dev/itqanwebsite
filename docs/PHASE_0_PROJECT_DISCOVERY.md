@@ -438,7 +438,7 @@ Phases 6 and 8 can run in parallel once 3–5 are done. 1B can run in parallel w
 | D1b | Body text uses a neutral ink (default navy) rather than following the Accent automatically, so a bright Accent can't make text unreadable | **Open:** recommendation unchanged, not explicitly confirmed |
 | D2 | Body font: Inter (intended) or Geist (renders today); Poppins for headings | **Open:** recommend Inter + Poppins, removing Geist; needs visual sign-off |
 | D3 | Admin inside `web/` (`app/admin`) or a separate Next.js app | **Open:** recommend inside `web/`, as it's the simplest way to share one design system and one brand record |
-| D4 | Definition and page design of a sub-product | **Open** |
+| D4 | Definition and page design of a sub-product | **Decided: product modules with their own pages** (cards on the product page; /products/<product>/<module>) |
 | D5 | Media storage provider (S3-compatible such as R2/S3, or Cloudinary) | **Decided: Supabase Storage** (public bucket, written only by the API; database stays on Neon) |
 | D6 | Product and blog-category colours stored as brand token names, not hex | **Open:** recommended |
 | **D7** | Light and dark mode for the public website and admin dashboard, with toggle and persistent preference | **Approved** |

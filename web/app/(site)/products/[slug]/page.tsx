@@ -62,6 +62,7 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
 
   const accent = { "--product-accent": product.accent, "--product-accent-foreground": product.accentForeground } as CSSProperties;
   const others = (await getProducts()).filter((p) => p.slug !== product.slug);
+  const sections = product.modules.length > 0 ? [...SECTIONS.slice(0, 2), { id: "modules", label: "Modules" }, ...SECTIONS.slice(2)] : SECTIONS;
 
   return (
     <main className="overflow-x-clip bg-background" style={accent}>
@@ -76,7 +77,7 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
             <span className="truncate">{product.name}</span>
           </span>
           <nav aria-label="Product sections" className="hidden items-center gap-1 md:flex">
-            {SECTIONS.map((s) => (
+            {sections.map((s) => (
               <a
                 key={s.id}
                 href={`#${s.id}`}
@@ -100,7 +101,7 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
         icon={<ProductIcon name={product.icon} aria-hidden className="size-5" />}
         accent={product.accent}
         accentForeground={product.accentForeground}
-        sections={SECTIONS}
+        sections={sections}
         hideWhenVisibleId="product-cta"
       />
 
@@ -190,6 +191,38 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
             })}
           </div>
         </section>
+
+        {/* Modules (sub-products, decision D4): each has its own page */}
+        {product.modules.length > 0 && (
+          <section id="modules" aria-labelledby="modules-heading" className="mx-auto max-w-6xl scroll-mt-40 px-5 pt-20 sm:px-8 sm:pt-24">
+            <h2 id="modules-heading" data-reveal className="text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
+              Modules <span className="text-primary">you can add</span>
+            </h2>
+            <p data-reveal className="mt-3 max-w-2xl text-base leading-7 text-foreground/70">
+              Start with what you need and add more as you grow.
+            </p>
+            <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {product.modules.map((m) => (
+                <li key={m.slug} data-reveal className="flex">
+                  <Link
+                    href={`/products/${product.slug}/${m.slug}`}
+                    className="group/module flex w-full flex-col rounded-[1.5rem] bg-card p-6 ring-1 ring-foreground/10 transition hover:shadow-[0_24px_50px_-30px_color-mix(in_oklab,var(--ink)_40%,transparent)] hover:ring-foreground/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    <span className="flex size-11 items-center justify-center rounded-xl bg-[var(--product-accent)] text-[var(--product-accent-foreground)]">
+                      <ProductIcon name={m.icon} aria-hidden className="size-5" />
+                    </span>
+                    <span className="mt-4 text-lg font-semibold text-foreground group-hover/module:text-primary">{m.name}</span>
+                    <span className="mt-1.5 flex-1 text-sm leading-6 text-foreground/65">{m.summary}</span>
+                    <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                      Learn more
+                      <ArrowRight aria-hidden className="size-4 transition-transform group-hover/module:translate-x-1" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* Screenshots (uploaded in Admin → Products) */}
         {product.screenshots.length > 0 && (

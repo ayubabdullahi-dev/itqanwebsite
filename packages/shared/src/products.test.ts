@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { productAccentSchema, productInputSchema, slugSchema, slugify, type ProductInput } from "./products.ts";
+import { productAccentSchema, productInputSchema, slugSchema, slugify, subProductInputSchema, type ProductInput } from "./products.ts";
 
 const valid: ProductInput = {
   name: "School Management System",
@@ -43,5 +43,29 @@ describe("product rules", () => {
     expect(productInputSchema.safeParse({ ...valid, screen: { menu: ["A", "B"], stats: [{ label: "x", value: "1" }] } }).success).toBe(false);
     expect(productInputSchema.safeParse({ ...valid, faqs: Array.from({ length: 21 }, () => ({ question: "Q", answer: "A" })) }).success).toBe(false);
     expect(productInputSchema.safeParse({ ...valid, features: [{ title: "T", text: "X", icon: "Nope", snippet: "chart" }] }).success).toBe(false);
+  });
+});
+
+describe("module rules", () => {
+  const moduleInput = {
+    productId: "cmxbw79u90003gguq1mtm6vmm",
+    name: "Fees & payments",
+    slug: "fees",
+    icon: "Wallet" as const,
+    summary: "Invoices and balances at a glance.",
+    description: "Issue invoices and record payments.",
+  };
+
+  it("fills defaults for a draft and requires a feature to publish", () => {
+    expect(subProductInputSchema.parse(moduleInput)).toMatchObject({ status: "DRAFT", features: [], faqs: [], screenshots: [], sortOrder: 0 });
+    const published = subProductInputSchema.safeParse({ ...moduleInput, status: "PUBLISHED" });
+    expect(published.error?.issues.map((i) => i.path.join("."))).toEqual(["features"]);
+  });
+
+  it("checks the product id, summary length and screenshot limit", () => {
+    expect(subProductInputSchema.safeParse({ ...moduleInput, productId: "../x" }).success).toBe(false);
+    expect(subProductInputSchema.safeParse({ ...moduleInput, summary: "x".repeat(161) }).success).toBe(false);
+    const shots = Array.from({ length: 9 }, (_, i) => ({ mediaId: `cmxbw79u90003gguq1mtm6v${String(i).padStart(3, "0")}` }));
+    expect(subProductInputSchema.safeParse({ ...moduleInput, screenshots: shots }).success).toBe(false);
   });
 });

@@ -231,6 +231,18 @@ export default function ProductForm({
         </p>
       )}
 
+      {product && (
+        <p className="mt-3 text-sm">
+          <Link href={`/admin/sub-products?product=${product.id}`} className="font-medium text-primary hover:underline">
+            Manage this product&apos;s modules
+          </Link>
+          <span className="text-muted-foreground"> · </span>
+          <Link href={`/admin/sub-products/new?product=${product.id}`} className="font-medium text-primary hover:underline">
+            Add a module
+          </Link>
+        </p>
+      )}
+
       <nav aria-label="Form sections" className="mt-5 flex flex-wrap gap-1.5">
         {SECTIONS.map(([id, label]) => (
           <a key={id} href={`#${id}`} className="rounded-full px-3 py-1 text-xs font-medium text-muted-foreground ring-1 ring-border transition hover:bg-muted hover:text-foreground">

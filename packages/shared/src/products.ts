@@ -185,6 +185,8 @@ export type ProductImage = {
 
 export type Product = Omit<ProductData, "coverMediaId" | "screenshots"> & {
   id: string;
+  /** Published modules, in display order (public endpoints only; empty in the dashboard). */
+  modules: PublicSubProduct[];
   category: { id: string; name: string; slug: string } | null;
   cover: ProductImage | null;
   screenshots: ProductImage[];
@@ -199,3 +201,66 @@ export type ProductListItem = Pick<
   Product,
   "id" | "name" | "slug" | "status" | "isSample" | "icon" | "accent" | "category" | "sortOrder" | "publishedAt" | "updatedAt" | "updatedBy"
 >;
+
+// ── Modules (sub-products, decision D4) ───────────────────────────────────
+// A module is part of a product (e.g. "Fees & payments" in the School
+// Management System). It is listed on the product page and has its own page
+// at /products/<product>/<module>.
+
+export const subProductFeatureSchema = z.object({
+  title: text(80, "Title"),
+  text: text(300, "Text"),
+  icon: z.enum(PRODUCT_ICON_NAMES),
+});
+
+/** POST /api/admin/sub-products and PUT /api/admin/sub-products/:id */
+export const subProductInputSchema = z
+  .object({
+    productId: idSchema,
+    name: text(80, "Name"),
+    slug: slugSchema,
+    status: z.enum(PUBLISH_STATUSES).default("DRAFT"),
+    icon: z.enum(PRODUCT_ICON_NAMES),
+    summary: text(160, "Summary"),
+    description: text(1000, "Description"),
+    features: z.array(subProductFeatureSchema).max(12, "At most 12 features").default([]),
+    faqs: z.array(productFaqSchema).max(12, "At most 12 questions").default([]),
+    coverMediaId: idSchema.nullable().default(null),
+    screenshots: z.array(productScreenshotSchema).max(8, "At most 8 screenshots").default([]),
+    seoTitle: optionalText(70).default(""),
+    seoDescription: optionalText(170).default(""),
+    sortOrder: z.coerce.number().int().min(0).max(9999).default(0),
+  })
+  .superRefine((m, ctx) => {
+    if (m.status === "PUBLISHED" && m.features.length === 0) {
+      ctx.addIssue({ code: "custom", path: ["features"], message: "Add at least one feature before publishing" });
+    }
+  });
+export type SubProductInput = z.input<typeof subProductInputSchema>;
+export type SubProductData = z.output<typeof subProductInputSchema>;
+
+/** GET /api/admin/sub-products */
+export const subProductListQuerySchema = z.object({
+  productId: idSchema.optional(),
+  status: z.enum(PUBLISH_STATUSES).optional(),
+  search: z.string().trim().max(100).optional(),
+});
+
+export type SubProduct = Omit<SubProductData, "coverMediaId" | "screenshots"> & {
+  id: string;
+  product: { id: string; name: string; slug: string };
+  cover: ProductImage | null;
+  screenshots: ProductImage[];
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  updatedBy: { name: string } | null;
+};
+
+export type SubProductListItem = Pick<
+  SubProduct,
+  "id" | "name" | "slug" | "status" | "icon" | "summary" | "product" | "sortOrder" | "updatedAt" | "updatedBy"
+>;
+
+/** A published module as included with each published product (GET /api/products). */
+export type PublicSubProduct = Omit<SubProduct, "product" | "productId" | "updatedBy" | "status" | "createdAt">;

@@ -17,8 +17,9 @@ import { adminBrandRouter, publicBrandRouter } from "./brand/brand.routes.js";
 import { BrandService } from "./brand/brand.service.js";
 import { mediaRouter } from "./media/media.routes.js";
 import { ProductCategoryService } from "./products/product-categories.service.js";
-import { adminProductCategoriesRouter, adminProductsRouter, publicProductsRouter } from "./products/products.routes.js";
+import { adminProductCategoriesRouter, adminProductsRouter, adminSubProductsRouter, publicProductsRouter } from "./products/products.routes.js";
 import { ProductService } from "./products/products.service.js";
+import { SubProductService } from "./products/sub-products.service.js";
 import { MediaService } from "./media/media.service.js";
 import { IMMUTABLE_CACHE, LocalStorage, createStorage, type MediaStorage } from "./media/storage.js";
 import { errorHandler, notFound } from "./middleware/error-handler.js";
@@ -98,10 +99,12 @@ export function createApp({ env, logger, db, storage = createStorage(env) }: App
     const categories = new ProductCategoryService(db, logger);
     app.use("/api/products", publicProductsRouter({ products }));
     app.use("/api/admin/product-categories", adminProductCategoriesRouter({ categories, db, env }));
+    const modules = new SubProductService(db, logger);
     app.use("/api/admin/products", adminProductsRouter({ products, db, env }));
+    app.use("/api/admin/sub-products", adminSubProductsRouter({ modules, db, env }));
     app.use(
       "/api/admin/media",
-      mediaRouter({ service: new MediaService(db, storage, logger, [brand.usageCheck, products.usageCheck]), db, env })
+      mediaRouter({ service: new MediaService(db, storage, logger, [brand.usageCheck, products.usageCheck, modules.usageCheck]), db, env })
     );
   } else {
     // The website still gets the approved default brand without a database.

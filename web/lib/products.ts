@@ -6,6 +6,7 @@ import {
   type Product as ApiProduct,
   type ProductIconName,
   type ProductImage,
+  type PublicSubProduct,
   type SnippetKind,
 } from "@itqaan/shared";
 
@@ -56,6 +57,15 @@ export type Product = {
   screenshots: ProductPicture[];
   seoTitle: string;
   seoDescription: string;
+  /** Published modules (decision D4), each with its own page. */
+  modules: ProductModule[];
+};
+
+/** A product module (sub-product), shown at /products/<product>/<module>. */
+export type ProductModule = Pick<PublicSubProduct, "slug" | "name" | "summary" | "description" | "features" | "faqs" | "seoTitle" | "seoDescription"> & {
+  icon: ProductIconName;
+  cover: ProductPicture | null;
+  screenshots: ProductPicture[];
 };
 
 /** Short form used by the Products menu (a client component). */
@@ -89,6 +99,19 @@ function toView(p: ApiProduct): Product {
     screenshots: p.screenshots.map(picture),
     seoTitle: p.seoTitle,
     seoDescription: p.seoDescription,
+    modules: (p.modules ?? []).map((m) => ({
+      slug: m.slug,
+      name: m.name,
+      icon: m.icon,
+      summary: m.summary,
+      description: m.description,
+      features: m.features,
+      faqs: m.faqs,
+      cover: m.cover ? picture(m.cover) : null,
+      screenshots: m.screenshots.map(picture),
+      seoTitle: m.seoTitle,
+      seoDescription: m.seoDescription,
+    })),
   };
 }
 
@@ -122,4 +145,11 @@ export async function getProduct(slug: string): Promise<Product | null> {
 
 export async function getProductNav(): Promise<ProductNavItem[]> {
   return (await getProducts()).map((p) => ({ slug: p.slug, name: p.name, icon: p.icon, tagline: p.tagline[0] }));
+}
+
+/** A published module of a published product, with its product. */
+export async function getProductModule(productSlug: string, moduleSlug: string): Promise<{ product: Product; module: ProductModule } | null> {
+  const product = await getProduct(productSlug);
+  const productModule = product?.modules.find((m) => m.slug === moduleSlug);
+  return product && productModule ? { product, module: productModule } : null;
 }

@@ -1,4 +1,4 @@
-import type { Product, ProductData, ProductImage, ProductListItem, productListQuerySchema } from "@itqaan/shared";
+import type { Product, ProductData, ProductImage, ProductListItem, PublicSubProduct, productListQuerySchema } from "@itqaan/shared";
 import type { z } from "zod";
 
 import type { Prisma, PrismaClient } from "../generated/prisma/client.js";
@@ -7,7 +7,7 @@ import type { Logger } from "../lib/logger.js";
 import type { MediaUsageCheck } from "../media/media.service.js";
 import { slugConflict } from "./product-categories.service.js";
 
-const mediaSelect = { select: { id: true, url: true, width: true, height: true, altText: true, blurDataUrl: true } } as const;
+export const mediaSelect = { select: { id: true, url: true, width: true, height: true, altText: true, blurDataUrl: true } } as const;
 
 const include = {
   category: { select: { id: true, name: true, slug: true } },
@@ -16,10 +16,21 @@ const include = {
   updatedBy: { select: { name: true } },
 } satisfies Prisma.ProductInclude;
 
+/** Published modules included with each published product. */
+const publicInclude = {
+  ...include,
+  subProducts: {
+    where: { status: "PUBLISHED" },
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    include: { cover: mediaSelect, screenshots: { orderBy: { sortOrder: "asc" }, include: { media: mediaSelect } } },
+  },
+} satisfies Prisma.ProductInclude;
+
 type ProductRow = Prisma.ProductGetPayload<{ include: typeof include }>;
+type PublicProductRow = Prisma.ProductGetPayload<{ include: typeof publicInclude }>;
 type MediaRow = NonNullable<ProductRow["cover"]>;
 
-const image = (media: MediaRow, caption = ""): ProductImage => ({
+export const image = (media: MediaRow, caption = ""): ProductImage => ({
   mediaId: media.id,
   url: media.url,
   width: media.width,
@@ -29,9 +40,30 @@ const image = (media: MediaRow, caption = ""): ProductImage => ({
   caption,
 });
 
+function toPublicModule(m: PublicProductRow["subProducts"][number]): PublicSubProduct {
+  return {
+    id: m.id,
+    name: m.name,
+    slug: m.slug,
+    icon: m.icon as PublicSubProduct["icon"],
+    summary: m.summary,
+    description: m.description,
+    features: m.features as PublicSubProduct["features"],
+    faqs: m.faqs as PublicSubProduct["faqs"],
+    cover: m.cover ? image(m.cover) : null,
+    screenshots: m.screenshots.map((s) => image(s.media, s.caption)),
+    seoTitle: m.seoTitle,
+    seoDescription: m.seoDescription,
+    sortOrder: m.sortOrder,
+    publishedAt: m.publishedAt?.toISOString() ?? null,
+    updatedAt: m.updatedAt.toISOString(),
+  };
+}
+
 function toProduct(row: ProductRow): Product {
   return {
     id: row.id,
+    modules: [],
     name: row.name,
     slug: row.slug,
     status: row.status,
@@ -79,14 +111,14 @@ export class ProductService {
 
   /** Published products, without staff details. */
   async listPublished(): Promise<Product[]> {
-    const rows = await this.db.product.findMany({ where: { status: "PUBLISHED" }, include, orderBy: order });
-    return rows.map((r) => ({ ...toProduct(r), updatedBy: null }));
+    const rows = await this.db.product.findMany({ where: { status: "PUBLISHED" }, include: publicInclude, orderBy: order });
+    return rows.map((r) => ({ ...toProduct(r), modules: r.subProducts.map(toPublicModule), updatedBy: null }));
   }
 
   async getPublished(slug: string): Promise<Product> {
-    const row = await this.db.product.findFirst({ where: { slug, status: "PUBLISHED" }, include });
+    const row = await this.db.product.findFirst({ where: { slug, status: "PUBLISHED" }, include: publicInclude });
     if (!row) throw HttpError.notFound("Product not found");
-    return { ...toProduct(row), updatedBy: null };
+    return { ...toProduct(row), modules: row.subProducts.map(toPublicModule), updatedBy: null };
   }
 
   // ── Dashboard ─────────────────────────────────────────────────────────
