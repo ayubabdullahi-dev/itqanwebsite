@@ -1,7 +1,16 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
+import AdminApiDown from "@/components/admin/AdminApiDown";
 import AdminShell from "@/components/admin/AdminShell";
-import { requireUser } from "@/lib/admin/session";
+import { LOGIN_PATH } from "@/lib/admin/config";
+import { resolveSession } from "@/lib/admin/session";
+
+/**
+ * Admin uses redirects inside Suspense; opt out of instant prefetch validation
+ * (see app/admin/(dashboard)/[...section]/page.tsx).
+ */
+export const instant = false;
 
 /**
  * Every dashboard page renders inside this shell. The session is read inside
@@ -17,14 +26,16 @@ export default function DashboardLayout({ children }: LayoutProps<"/admin">) {
 }
 
 async function SignedInShell({ children }: { children: React.ReactNode }) {
-  const user = await requireUser();
-  return <AdminShell user={user}>{children}</AdminShell>;
+  const session = await resolveSession();
+  if (session.kind === "sign-in") redirect(LOGIN_PATH);
+  if (session.kind === "api-down") return <AdminApiDown />;
+  return <AdminShell user={session.user}>{children}</AdminShell>;
 }
 
 function ShellSkeleton() {
   return (
     <div aria-busy className="flex min-h-screen bg-surface-subtle">
-      <div className="hidden w-64 shrink-0 border-r border-border bg-sidebar lg:block" />
+      <div className="hidden w-60 shrink-0 border-r border-border bg-sidebar md:block" />
       <div className="flex flex-1 flex-col">
         <div className="h-16 border-b border-border bg-background" />
         <div className="p-8">

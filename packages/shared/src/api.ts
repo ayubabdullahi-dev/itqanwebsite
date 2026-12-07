@@ -12,6 +12,14 @@ export type ApiErrorBody = {
 
 export type DatabaseStatus = "up" | "down" | "not_configured";
 
+/** GET /api/admin/overview/stats */
+export type AdminOverviewStats = {
+  products: { total: number; published: number; draft: number; archived: number };
+  modules: { total: number; published: number; draft: number };
+  media: { total: number };
+  categories: { total: number };
+};
+
 /** GET /api/health */
 export type HealthResponse = {
   status: "ok" | "degraded";

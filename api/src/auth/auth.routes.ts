@@ -1,7 +1,14 @@
 import { Router, type Request } from "express";
 import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 
-import { loginSchema, refreshSchema, updatePreferencesSchema, type ApiErrorBody } from "@itqaan/shared";
+import {
+  changePasswordSchema,
+  loginSchema,
+  refreshSchema,
+  updateAccountSchema,
+  updatePreferencesSchema,
+  type ApiErrorBody,
+} from "@itqaan/shared";
 
 import type { Env } from "../config/env.js";
 import type { PrismaClient } from "../generated/prisma/client.js";
@@ -76,6 +83,20 @@ export function authRouter({ service, db, env }: { service: AuthService; db: Pri
   router.patch("/me", auth, validate(prefSchemas), async (_req, res) => {
     const user = await service.updatePreferences(currentUser(res).id, validated(res, prefSchemas).body.themePreference);
     res.json({ user });
+  });
+
+  const accountSchemas = { body: updateAccountSchema };
+  router.patch("/me/account", auth, validate(accountSchemas), async (_req, res) => {
+    const body = validated(res, accountSchemas).body;
+    const user = await service.updateAccount(currentUser(res).id, body);
+    res.json({ user });
+  });
+
+  const passwordSchemas = { body: changePasswordSchema };
+  router.patch("/me/password", auth, validate(passwordSchemas), async (_req, res) => {
+    const { currentPassword, newPassword } = validated(res, passwordSchemas).body;
+    await service.changePassword(currentUser(res).id, currentPassword, newPassword);
+    res.status(204).end();
   });
 
   return router;

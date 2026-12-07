@@ -46,7 +46,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeScript />
         <style id="brand-colors">{brandCss(brand)}</style>
       </head>
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <BrandProvider value={{ logo: brand.logo, logoDark: brand.logoDark }}>{children}</BrandProvider>
       </body>
     </html>

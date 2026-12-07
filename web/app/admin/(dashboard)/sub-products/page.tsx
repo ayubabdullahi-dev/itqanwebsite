@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 
 import type { ProductListItem, SubProductListItem } from "@itqaan/shared";
 
+import { AdminPage } from "@/components/admin/AdminPage";
 import StatusBadge from "@/components/admin/products/StatusBadge";
 import { dateTimeFormat } from "@/components/admin/media/format";
 import { api } from "@/lib/admin/api";
@@ -16,7 +17,7 @@ export const metadata: Metadata = { title: "Product modules" };
 
 export default function ModulesPage({ searchParams }: PageProps<"/admin/sub-products">) {
   return (
-    <div className="mx-auto max-w-6xl">
+    <AdminPage size="lg">
       <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Product modules</h1>
       <p className="mt-1.5 text-muted-foreground">
         Parts of a product, such as Fees in the School Management System. Each published module is listed on its product page and has its own page.
@@ -24,7 +25,7 @@ export default function ModulesPage({ searchParams }: PageProps<"/admin/sub-prod
       <Suspense fallback={<div aria-busy aria-label="Loading modules" className="mt-6 h-80 animate-pulse rounded-2xl bg-muted" />}>
         <ModulesList searchParams={searchParams} />
       </Suspense>
-    </div>
+    </AdminPage>
   );
 }
 

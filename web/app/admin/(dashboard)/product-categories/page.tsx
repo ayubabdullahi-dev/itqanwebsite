@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import type { ProductCategory } from "@itqaan/shared";
 
 import { deleteCategoryAction, saveCategoryAction } from "@/app/admin/(dashboard)/products/actions";
+import { AdminPage } from "@/components/admin/AdminPage";
 import CategoryManager from "@/components/admin/products/CategoryManager";
 import { api } from "@/lib/admin/api";
 import { accessToken, requireUser } from "@/lib/admin/session";
@@ -12,13 +13,13 @@ export const metadata: Metadata = { title: "Product categories" };
 
 export default function ProductCategoriesPage() {
   return (
-    <div className="mx-auto max-w-4xl">
+    <AdminPage size="md">
       <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Product categories</h1>
       <p className="mt-1.5 text-muted-foreground">Group products by sector. The category shows on product cards and pages.</p>
       <Suspense fallback={<div aria-busy aria-label="Loading categories" className="mt-6 h-64 animate-pulse rounded-2xl bg-muted" />}>
         <CategoriesContent />
       </Suspense>
-    </div>
+    </AdminPage>
   );
 }
 

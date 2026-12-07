@@ -26,6 +26,7 @@ import { MediaService } from "./media/media.service.js";
 import { IMMUTABLE_CACHE, LocalStorage, createStorage, type MediaStorage } from "./media/storage.js";
 import { errorHandler, notFound } from "./middleware/error-handler.js";
 import { originGuard } from "./middleware/origin.js";
+import { adminOverviewRouter } from "./admin/overview.routes.js";
 import { healthRouter } from "./routes/health.js";
 
 /** api/package.json version (same relative path from src/ and dist/). */
@@ -112,6 +113,7 @@ export function createApp({ env, logger, db, storage = createStorage(env) }: App
       "/api/admin/media",
       mediaRouter({ service: new MediaService(db, storage, logger, [brand.usageCheck, products.usageCheck, modules.usageCheck, blog.usageCheck]), db, env })
     );
+    app.use("/api/admin/overview", adminOverviewRouter({ db, env }));
   } else {
     // The website still gets the approved default brand without a database.
     app.get("/api/brand", (_req, res) => void res.json(defaultBrandSettings()));

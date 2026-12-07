@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import type { BrandSettings, MediaListResponse } from "@itqaan/shared";
 
+import { AdminPage } from "@/components/admin/AdminPage";
 import BrandForm from "@/components/admin/brand/BrandForm";
 import { api } from "@/lib/admin/api";
 import { accessToken, requireUser } from "@/lib/admin/session";
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "Brand identity" };
 
 export default function BrandPage() {
   return (
-    <div className="mx-auto max-w-7xl">
+    <AdminPage size="xl">
       <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Brand identity</h1>
       <p className="mt-1.5 text-muted-foreground">
         The logo and the three brand colours used across the website and this dashboard. Changes go live as soon as you save.
@@ -20,7 +21,7 @@ export default function BrandPage() {
       <Suspense fallback={<div aria-busy aria-label="Loading brand settings" className="mt-6 h-[36rem] animate-pulse rounded-2xl bg-muted" />}>
         <BrandContent />
       </Suspense>
-    </div>
+    </AdminPage>
   );
 }
 

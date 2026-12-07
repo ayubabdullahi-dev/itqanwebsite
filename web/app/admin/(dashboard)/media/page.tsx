@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { MEDIA_PURPOSES, type MediaListResponse, type MediaPurposeValue } from "@itqaan/shared";
 
+import { AdminPage } from "@/components/admin/AdminPage";
 import MediaLibrary from "@/components/admin/media/MediaLibrary";
 import { api } from "@/lib/admin/api";
 import { accessToken, requireUser } from "@/lib/admin/session";
@@ -17,13 +18,13 @@ const PAGE_SIZE = 24;
 /** The heading renders at once; the library (session + API data) streams in. */
 export default function MediaPage({ searchParams }: PageProps<"/admin/media">) {
   return (
-    <div className="mx-auto max-w-7xl">
+    <AdminPage size="xl">
       <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Media library</h1>
       <p className="mt-1.5 text-muted-foreground">Images for products, sub-products, blog posts and the logo.</p>
       <Suspense fallback={<LibrarySkeleton />}>
         <MediaContent searchParams={searchParams} />
       </Suspense>
-    </div>
+    </AdminPage>
   );
 }
 

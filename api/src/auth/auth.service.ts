@@ -6,7 +6,7 @@ import type { Env } from "../config/env.js";
 import type { PrismaClient } from "../generated/prisma/client.js";
 import { HttpError } from "../lib/http-error.js";
 import type { Logger } from "../lib/logger.js";
-import { burnPasswordCheck, verifyPassword } from "./password.js";
+import { burnPasswordCheck, hashPassword, verifyPassword } from "./password.js";
 import { createRefreshToken, hashRefreshToken, signAccessToken } from "./tokens.js";
 
 /** Consecutive failed sign-ins before an account is locked, and for how long. */
@@ -147,6 +147,51 @@ export class AuthService {
   async updatePreferences(userId: string, themePreference: ThemePreferenceValue): Promise<AuthUser> {
     const user = await this.db.user.update({ where: { id: userId }, data: { themePreference } });
     return toAuthUser(user);
+  }
+
+  async updateAccount(userId: string, input: { name?: string; email?: string; currentPassword: string }): Promise<AuthUser> {
+    const user = await this.db.user.findUniqueOrThrow({ where: { id: userId } });
+    if (!(await verifyPassword(input.currentPassword, user.passwordHash))) {
+      await burnPasswordCheck(input.currentPassword);
+      throw INVALID_CREDENTIALS();
+    }
+    const data: { name?: string; email?: string; tokenVersion?: { increment: number } } = {};
+    if (input.name !== undefined) data.name = input.name;
+    if (input.email !== undefined && input.email !== user.email) {
+      data.email = input.email;
+      data.tokenVersion = { increment: 1 };
+    }
+    try {
+      const updated = await this.db.$transaction(async (tx) => {
+        const row = await tx.user.update({ where: { id: userId }, data });
+        if (data.tokenVersion) {
+          await tx.refreshToken.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
+        }
+        return row;
+      });
+      return toAuthUser(updated);
+    } catch (error) {
+      if (error && typeof error === "object" && "code" in error && error.code === "P2002") {
+        throw new HttpError(409, "email_taken", "That email address is already in use.");
+      }
+      throw error;
+    }
+  }
+
+  async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<void> {
+    const user = await this.db.user.findUniqueOrThrow({ where: { id: userId } });
+    if (!(await verifyPassword(currentPassword, user.passwordHash))) {
+      await burnPasswordCheck(currentPassword);
+      throw INVALID_CREDENTIALS();
+    }
+    const passwordHash = await hashPassword(newPassword);
+    await this.db.$transaction([
+      this.db.user.update({
+        where: { id: userId },
+        data: { passwordHash, failedLogins: 0, lockedUntil: null, tokenVersion: { increment: 1 } },
+      }),
+      this.db.refreshToken.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } }),
+    ]);
   }
 
   private async issueSession(user: UserRow, familyId: string, meta: ClientMeta): Promise<AuthSession> {

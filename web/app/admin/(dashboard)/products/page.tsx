@@ -5,6 +5,7 @@ import { Plus, Search } from "lucide-react";
 
 import { PUBLISH_STATUSES, type ProductCategory, type ProductListItem, type PublishStatus } from "@itqaan/shared";
 
+import { AdminPage } from "@/components/admin/AdminPage";
 import StatusBadge from "@/components/admin/products/StatusBadge";
 import { dateTimeFormat } from "@/components/admin/media/format";
 import { api } from "@/lib/admin/api";
@@ -16,7 +17,7 @@ export const metadata: Metadata = { title: "Products" };
 
 export default function ProductsAdminPage({ searchParams }: PageProps<"/admin/products">) {
   return (
-    <div className="mx-auto max-w-6xl">
+    <AdminPage size="lg">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Products</h1>
@@ -33,7 +34,7 @@ export default function ProductsAdminPage({ searchParams }: PageProps<"/admin/pr
       <Suspense fallback={<div aria-busy aria-label="Loading products" className="mt-6 h-80 animate-pulse rounded-2xl bg-muted" />}>
         <ProductsTable searchParams={searchParams} />
       </Suspense>
-    </div>
+    </AdminPage>
   );
 }
 

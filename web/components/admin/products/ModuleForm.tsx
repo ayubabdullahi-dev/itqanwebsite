@@ -23,6 +23,8 @@ import { accentColors } from "@/lib/product-accent";
 import { ProductIcon } from "@/lib/product-icons";
 import { cn } from "@/lib/utils";
 
+import { adminPageClass } from "@/components/admin/AdminPage";
+
 import { ListEditor, Section, TextArea, TextField, inputClass } from "./FormParts";
 import ImagePicker from "./ImagePicker";
 import StatusBadge from "./StatusBadge";
@@ -163,7 +165,7 @@ export default function ModuleForm({
   const button = "inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold transition disabled:opacity-50";
 
   return (
-    <div className="mx-auto max-w-4xl pb-28">
+    <div className={cn(adminPageClass(), "pb-28")}>
       <Link href={`/admin/sub-products${form.productId ? `?product=${form.productId}` : ""}`} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition hover:text-foreground">
         <ArrowLeft aria-hidden className="size-4" />
         All modules
@@ -209,7 +211,7 @@ export default function ModuleForm({
 
       <div className="mt-5 space-y-6">
         <Section id="basics" title="Basics">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <div>
               <label htmlFor="product" className="text-sm font-medium">
                 Product
@@ -388,7 +390,7 @@ export default function ModuleForm({
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur lg:left-64">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-2 px-5 py-3 sm:px-8">
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 px-4 py-3 sm:px-5 lg:px-6">
           <p className="mr-auto text-sm text-muted-foreground">{dirty ? "Unsaved changes" : saved ? "All changes saved" : "Not saved yet"}</p>
           {liveUrl && savedStatus === "PUBLISHED" && product?.status === "PUBLISHED" && (
             <a href={liveUrl} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground">

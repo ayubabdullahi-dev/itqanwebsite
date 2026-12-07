@@ -1,7 +1,9 @@
 import { Suspense } from "react";
+import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { adminPageClass } from "@/components/admin/AdminPage";
 import ModuleForm from "@/components/admin/products/ModuleForm";
 import { accessToken, requireUser } from "@/lib/admin/session";
 
@@ -11,7 +13,7 @@ export const metadata: Metadata = { title: "New module" };
 
 export default function NewModulePage({ searchParams }: PageProps<"/admin/sub-products/new">) {
   return (
-    <Suspense fallback={<div aria-busy aria-label="Loading" className="mx-auto mt-6 h-[40rem] max-w-4xl animate-pulse rounded-2xl bg-muted" />}>
+    <Suspense fallback={<div aria-busy aria-label="Loading" className={cn(adminPageClass(), "mt-6 h-[40rem] animate-pulse rounded-2xl bg-muted")} />}>
       <NewModule searchParams={searchParams} />
     </Suspense>
   );
@@ -23,14 +25,14 @@ async function NewModule({ searchParams }: Pick<PageProps<"/admin/sub-products/n
   const data = await loadModuleFormData((await accessToken()) ?? undefined);
   if (!data.ok) {
     return (
-      <p role="alert" className="mx-auto mt-8 max-w-4xl rounded-2xl bg-destructive/10 px-5 py-4 text-sm font-medium text-destructive">
+      <p role="alert" className={cn(adminPageClass(), "mt-8 rounded-2xl bg-destructive/10 px-5 py-4 text-sm font-medium text-destructive")}>
         {data.error}
       </p>
     );
   }
   if (data.products.length === 0) {
     return (
-      <p className="mx-auto mt-8 max-w-4xl rounded-2xl bg-card px-6 py-12 text-center text-muted-foreground ring-1 ring-border">
+      <p className={cn(adminPageClass(), "mt-8 rounded-2xl bg-card px-6 py-12 text-center text-muted-foreground ring-1 ring-border")}>
         Modules belong to a product.{" "}
         <Link href="/admin/products/new" className="font-medium text-primary hover:underline">
           Create a product

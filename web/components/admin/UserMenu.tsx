@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDown, LogOut, MonitorSmartphone } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, LogOut, MonitorSmartphone, UserCircle } from "lucide-react";
 
 import type { AuthUser } from "@itqaan/shared";
 
@@ -109,6 +110,10 @@ export default function UserMenu({ user }: { user: AuthUser }) {
             </span>
           </div>
           <div className="my-1 h-px bg-border" role="separator" />
+          <Link href="/admin/profile" role="menuitem" onClick={() => setOpen(false)} className={item}>
+            <UserCircle aria-hidden className="size-4 text-muted-foreground" />
+            Profile settings
+          </Link>
           <form action={logoutAction}>
             <button type="submit" role="menuitem" className={item}>
               <LogOut aria-hidden className="size-4 text-muted-foreground" />

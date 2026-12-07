@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 
 import type { SubProduct } from "@itqaan/shared";
 
+import { adminPageClass } from "@/components/admin/AdminPage";
 import ModuleForm from "@/components/admin/products/ModuleForm";
+import { cn } from "@/lib/utils";
 import { api } from "@/lib/admin/api";
 import { accessToken, requireUser } from "@/lib/admin/session";
 
@@ -14,7 +16,7 @@ export const metadata: Metadata = { title: "Edit module" };
 
 export default function EditModulePage({ params }: PageProps<"/admin/sub-products/[id]">) {
   return (
-    <Suspense fallback={<div aria-busy aria-label="Loading" className="mx-auto mt-6 h-[40rem] max-w-4xl animate-pulse rounded-2xl bg-muted" />}>
+    <Suspense fallback={<div aria-busy aria-label="Loading" className={cn(adminPageClass(), "mt-6 h-[40rem] animate-pulse rounded-2xl bg-muted")} />}>
       <EditModule params={params} />
     </Suspense>
   );
@@ -29,7 +31,7 @@ async function EditModule({ params }: Pick<PageProps<"/admin/sub-products/[id]">
   if (!item.ok && item.status === 404) notFound();
   if (!item.ok || !data.ok) {
     return (
-      <p role="alert" className="mx-auto mt-8 max-w-4xl rounded-2xl bg-destructive/10 px-5 py-4 text-sm font-medium text-destructive">
+      <p role="alert" className={cn(adminPageClass(), "mt-8 rounded-2xl bg-destructive/10 px-5 py-4 text-sm font-medium text-destructive")}>
         {!item.ok ? item.error.message : !data.ok ? data.error : ""}
       </p>
     );

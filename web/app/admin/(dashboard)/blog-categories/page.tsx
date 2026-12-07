@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import type { BlogCategory } from "@itqaan/shared";
 
 import { deleteBlogCategoryAction, saveBlogCategoryAction } from "@/app/admin/(dashboard)/blog/actions";
+import { AdminPage } from "@/components/admin/AdminPage";
 import CategoryManager from "@/components/admin/products/CategoryManager";
 import { api } from "@/lib/admin/api";
 import { accessToken, requireUser } from "@/lib/admin/session";
@@ -12,13 +13,13 @@ export const metadata: Metadata = { title: "Blog categories" };
 
 export default function BlogCategoriesPage() {
   return (
-    <div className="mx-auto max-w-4xl">
+    <AdminPage>
       <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Blog categories</h1>
       <p className="mt-1.5 text-muted-foreground">Topics for articles. Each category has a coloured pill on the blog.</p>
       <Suspense fallback={<div aria-busy aria-label="Loading categories" className="mt-6 h-64 animate-pulse rounded-2xl bg-muted" />}>
         <Categories />
       </Suspense>
-    </div>
+    </AdminPage>
   );
 }
 
