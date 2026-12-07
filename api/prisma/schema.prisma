@@ -52,6 +52,7 @@ model User {
   brandUpdates  BrandSettings[]
   productUpdates Product[]
   subProductUpdates SubProduct[]
+  blogPostUpdates BlogPost[]
 
   @@map("users")
 }
@@ -119,6 +120,7 @@ model Media {
   productImages    ProductImage[]
   subProductCovers SubProduct[]      @relation("SubProductCover")
   subProductImages SubProductImage[]
+  blogCovers       BlogPost[]        @relation("BlogCover")
 
   @@index([createdAt])
   @@index([purpose])
@@ -267,4 +269,48 @@ model SubProductImage {
   @@unique([subProductId, mediaId])
   @@index([mediaId])
   @@map("sub_product_images")
+}
+
+/// Blog categories (Phase 8). Colour is a brand token or #RRGGBB (decision D6).
+model BlogCategory {
+  id        String     @id @default(cuid())
+  name      String     @db.VarChar(40)
+  slug      String     @unique @db.VarChar(80)
+  color     String     @db.VarChar(16)
+  sortOrder Int        @default(0)
+  posts     BlogPost[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@map("blog_categories")
+}
+
+/// Blog posts (Phase 8). A PUBLISHED post whose publishedAt is in the future
+/// is scheduled. The body is a JSON list of blocks validated by
+/// blogPostInputSchema in @itqaan/shared; images in the body are media ids.
+model BlogPost {
+  id             String        @id @default(cuid())
+  title          String        @db.VarChar(140)
+  slug           String        @unique @db.VarChar(80)
+  excerpt        String        @db.VarChar(300)
+  categoryId     String?
+  category       BlogCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  authorName     String        @db.VarChar(80)
+  authorRole     String        @default("") @db.VarChar(80)
+  coverMediaId   String?
+  cover          Media?        @relation("BlogCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  featured       Boolean       @default(false)
+  status         PublishStatus @default(DRAFT)
+  publishedAt    DateTime?
+  body           Json          @default("[]")
+  seoTitle       String        @default("") @db.VarChar(70)
+  seoDescription String        @default("") @db.VarChar(170)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  updatedById    String?
+  updatedBy      User?         @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+  @@map("blog_posts")
 }

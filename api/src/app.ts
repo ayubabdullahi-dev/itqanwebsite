@@ -13,6 +13,8 @@ import { AuthService } from "./auth/auth.service.js";
 import { authRouter } from "./auth/auth.routes.js";
 import type { PrismaClient } from "./lib/prisma.js";
 import { HttpError } from "./lib/http-error.js";
+import { adminBlogCategoriesRouter, adminBlogPostsRouter, publicBlogRouter } from "./blog/blog.routes.js";
+import { BlogService } from "./blog/blog.service.js";
 import { adminBrandRouter, publicBrandRouter } from "./brand/brand.routes.js";
 import { BrandService } from "./brand/brand.service.js";
 import { mediaRouter } from "./media/media.routes.js";
@@ -102,14 +104,19 @@ export function createApp({ env, logger, db, storage = createStorage(env) }: App
     const modules = new SubProductService(db, logger);
     app.use("/api/admin/products", adminProductsRouter({ products, db, env }));
     app.use("/api/admin/sub-products", adminSubProductsRouter({ modules, db, env }));
+    const blog = new BlogService(db, logger);
+    app.use("/api/blog", publicBlogRouter({ blog }));
+    app.use("/api/admin/blog-categories", adminBlogCategoriesRouter({ blog, db, env }));
+    app.use("/api/admin/blog-posts", adminBlogPostsRouter({ blog, db, env }));
     app.use(
       "/api/admin/media",
-      mediaRouter({ service: new MediaService(db, storage, logger, [brand.usageCheck, products.usageCheck, modules.usageCheck]), db, env })
+      mediaRouter({ service: new MediaService(db, storage, logger, [brand.usageCheck, products.usageCheck, modules.usageCheck, blog.usageCheck]), db, env })
     );
   } else {
     // The website still gets the approved default brand without a database.
     app.get("/api/brand", (_req, res) => void res.json(defaultBrandSettings()));
     app.get("/api/products", (_req, res) => void res.json({ items: [] }));
+    app.get("/api/blog/posts", (_req, res) => void res.json({ items: [], nextScheduledAt: null }));
     app.use(["/api/auth", "/api/admin"], () => {
       throw new HttpError(503, "database_not_configured", "This is unavailable: the database is not configured");
     });

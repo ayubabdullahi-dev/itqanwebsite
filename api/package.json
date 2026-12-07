@@ -15,6 +15,7 @@
     "prisma:validate": "prisma validate",
     "user:create": "tsx src/scripts/create-user.ts",
     "products:import-samples": "tsx src/scripts/import-sample-products.ts",
+    "blog:import-samples": "tsx src/scripts/import-sample-posts.ts",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy"
   },

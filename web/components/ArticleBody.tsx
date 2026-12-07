@@ -1,18 +1,45 @@
+import Image from "next/image";
+
 import type { Block } from "@/lib/blog";
+import type { ProductPicture } from "@/lib/products";
+
+type Images = Record<string, ProductPicture>;
 
 /** Renders article content blocks (used by the blog and the help center). */
-export default function ArticleBody({ blocks }: { blocks: Block[] }) {
+export default function ArticleBody({ blocks, images = {} }: { blocks: Block[]; images?: Images }) {
   return (
     <>
       {blocks.map((block, i) => (
-        <BodyBlock key={i} block={block} />
+        <BodyBlock key={i} block={block} images={images} />
       ))}
     </>
   );
 }
 
-function BodyBlock({ block }: { block: Block }) {
+function BodyBlock({ block, images }: { block: Block; images: Images }) {
   switch (block.type) {
+    case "h3":
+      return <h3 className="mb-3 mt-9 text-xl font-semibold leading-snug tracking-[-0.02em] text-foreground sm:text-2xl">{block.text}</h3>;
+    case "image": {
+      const image = images[block.mediaId];
+      if (!image) return null;
+      return (
+        <figure className="my-10 sm:-mx-12">
+          <Image
+            src={image.url}
+            alt={image.altText}
+            width={image.width}
+            height={image.height}
+            sizes="(min-width: 768px) 46rem, 100vw"
+            unoptimized={!image.optimize}
+            placeholder={image.blurDataUrl ? "blur" : "empty"}
+            blurDataURL={image.blurDataUrl}
+            className="h-auto w-full rounded-[1.5rem]"
+          />
+          {block.caption && <figcaption className="mt-3 text-center text-sm text-foreground/60">{block.caption}</figcaption>}
+        </figure>
+      );
+    }
     case "h2":
       return (
         <h2 className="mb-4 mt-12 text-2xl font-semibold leading-tight tracking-[-0.025em] text-foreground first:mt-0 sm:text-[2rem]">

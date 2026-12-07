@@ -165,6 +165,26 @@ A module (sub-product, decision D4) is part of a product, such as "Fees & paymen
 - A module's web address is unique within its product (two products can each have a `fees` module).
 - Deleting a product deletes its modules. Images a module uses can't be deleted from the media library.
 
+## Blog (Phase 8)
+
+| Method | Path | Who | |
+|---|---|---|---|
+| `GET` | `/api/blog/posts` | public | Live posts, newest first, without bodies; plus `nextScheduledAt` |
+| `GET` | `/api/blog/posts/:slug` | public | One live post with its body and the images it uses |
+| `GET` `POST` | `/api/admin/blog-posts` | ADMIN, EDITOR | List (`search`, `status` incl. `SCHEDULED`, `categoryId`) / create |
+| `GET` `PUT` | `/api/admin/blog-posts/:id` | ADMIN, EDITOR | Read / update (including status and date) |
+| `DELETE` | `/api/admin/blog-posts/:id` | ADMIN | Delete |
+| `GET` `POST` | `/api/admin/blog-categories` | ADMIN, EDITOR | List (with post counts) / create |
+| `PUT` | `/api/admin/blog-categories/:id` | ADMIN, EDITOR | Update |
+| `DELETE` | `/api/admin/blog-categories/:id` | ADMIN | Delete (409 while posts use it) |
+
+- **Live** means `PUBLISHED` with `publishedAt` reached. A published post with a future date is **scheduled**: the website shows it from that moment (its cache refreshes when the next scheduled post is due).
+- **Article body:** a list of blocks (paragraph, heading, subheading, bulleted or numbered list, quote, image), checked by `articleBlockSchema` in `@itqaan/shared`. No HTML is stored, so posts always match the design and can't carry scripts.
+- Publishing needs a cover image and an article. Reading time is computed at about 220 words a minute.
+- Only one post is **featured** (shown large at the top of `/blog`); featuring another one replaces it. The database enforces this too.
+- Category colours are a brand token or `#RRGGBB` (decision D6). Images used as covers or inside articles can't be deleted from the media library.
+- **Sample posts:** `npm run blog:import-samples -w @itqaan/api` imports the five sample posts (with their categories and cover photos from `api/samples/blog-covers/`) into an empty blog. It does nothing if posts already exist. Replace them with real articles before launch.
+
 ## Conventions
 
 - **Errors:** every error response is `{ "error": { "code", "message", "details?" } }`

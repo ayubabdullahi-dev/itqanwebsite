@@ -5,31 +5,49 @@ import { ArrowRight } from "lucide-react";
 import { BrandMark } from "@/components/brand/BrandLogo";
 import SkyBackdrop from "@/components/blog/SkyBackdrop";
 import { cn } from "@/lib/utils";
-import { CATEGORY_STYLES, formatDate, type Category, type Post } from "@/lib/blog";
+import { formatDate, type Post, type PostCategory } from "@/lib/blog";
 
+/** Category pill in the category's colour (set in Admin → Blog categories), or a fixed "Featured" / "Must read" label. */
 export function CategoryPill({
   category,
   className,
 }: {
-  category: Category | "Featured" | "Must read";
+  category: PostCategory | null | "Featured" | "Must read";
   className?: string;
 }) {
-  const style =
-    category === "Featured"
-      ? "bg-secondary text-secondary-foreground"
-      : category === "Must read"
-        ? "bg-accent text-white"
-        : CATEGORY_STYLES[category];
+  if (!category) return null;
+  const fixed = typeof category === "string";
   return (
     <span
       className={cn(
         "inline-flex shrink-0 items-center rounded-full px-3 py-1 text-[0.7rem] font-bold uppercase tracking-wide",
-        style,
+        category === "Featured" && "bg-secondary text-secondary-foreground",
+        category === "Must read" && "bg-accent text-accent-foreground",
         className
       )}
+      style={fixed ? undefined : { backgroundColor: category.color, color: category.foreground }}
     >
-      {category}
+      {fixed ? category : category.name}
     </span>
+  );
+}
+
+/** A post's cover photo (from the media library). */
+export function PostCover({ post, className, sizes, priority = false }: { post: Post; className?: string; sizes: string; priority?: boolean }) {
+  if (!post.cover) return <div className={cn("bg-muted", className)} />;
+  return (
+    <Image
+      src={post.cover.url}
+      alt={post.cover.altText}
+      width={post.cover.width}
+      height={post.cover.height}
+      placeholder={post.cover.blurDataUrl ? "blur" : "empty"}
+      blurDataURL={post.cover.blurDataUrl}
+      unoptimized={!post.cover.optimize}
+      priority={priority}
+      sizes={sizes}
+      className={className}
+    />
   );
 }
 
@@ -59,10 +77,8 @@ export function PostCard({ post }: { post: Post }) {
         className="block rounded-[1.5rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
       >
         <div className="overflow-hidden rounded-[1.5rem] bg-muted">
-          <Image
-            src={post.cover}
-            alt={post.coverAlt}
-            placeholder="blur"
+          <PostCover
+            post={post}
             sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
             className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover/post:scale-105 motion-reduce:transition-none"
           />

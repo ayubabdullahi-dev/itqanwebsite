@@ -1,11 +1,11 @@
 import { PostCard } from "@/components/blog/BlogParts";
 import RevealOnScroll from "@/components/services/RevealOnScroll";
 import { SectionButton, SectionIntro } from "@/components/home/SectionIntro";
-import { sortedPosts } from "@/lib/blog";
+import { getPosts } from "@/lib/blog";
 
-/** Homepage "From Our Blog": the three newest posts (from lib/blog.ts). */
-export default function HomeBlog() {
-  const posts = sortedPosts().slice(0, 3);
+/** Homepage "From Our Blog": the three newest live posts. */
+export default async function HomeBlog() {
+  const posts = (await getPosts()).slice(0, 3);
   if (posts.length === 0) return null;
 
   return (

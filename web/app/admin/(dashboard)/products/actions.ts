@@ -58,7 +58,10 @@ export async function deleteProductAction(id: string): Promise<ActionResult> {
   return { ok: true, data: undefined };
 }
 
-export async function saveCategoryAction(id: string | null, input: ProductCategoryInput): Promise<ActionResult<ProductCategory>> {
+/** Category rows as the category manager shows them. */
+export type CategoryRowResult = { id: string; name: string; slug: string; sortOrder: number; count: number; color?: string };
+
+export async function saveCategoryAction(id: string | null, input: ProductCategoryInput): Promise<ActionResult<CategoryRowResult>> {
   const token = await accessToken();
   if (!token) return SIGNED_OUT;
   const parsed = productCategoryInputSchema.safeParse(input);
@@ -71,7 +74,8 @@ export async function saveCategoryAction(id: string | null, input: ProductCatego
   });
   if (!result.ok) return { ok: false, error: result.error.message, fields: result.error.details };
   updateTag(PRODUCTS_CACHE_TAG);
-  return { ok: true, data: result.data.item };
+  const { productCount, ...row } = result.data.item;
+  return { ok: true, data: { ...row, count: productCount } };
 }
 
 export async function deleteCategoryAction(id: string): Promise<ActionResult> {

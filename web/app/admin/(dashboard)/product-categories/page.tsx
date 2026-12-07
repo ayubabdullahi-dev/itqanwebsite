@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 
 import type { ProductCategory } from "@itqaan/shared";
 
+import { deleteCategoryAction, saveCategoryAction } from "@/app/admin/(dashboard)/products/actions";
 import CategoryManager from "@/components/admin/products/CategoryManager";
 import { api } from "@/lib/admin/api";
 import { accessToken, requireUser } from "@/lib/admin/session";
@@ -31,5 +32,14 @@ async function CategoriesContent() {
       </p>
     );
   }
-  return <CategoryManager initial={result.data.items} canDelete={user.role === "ADMIN"} />;
+  return (
+    <CategoryManager
+      initial={result.data.items.map(({ productCount, ...c }) => ({ ...c, count: productCount }))}
+      canDelete={user.role === "ADMIN"}
+      save={saveCategoryAction}
+      remove={deleteCategoryAction}
+      noun={["product", "products"]}
+      placeholder="e.g. Education"
+    />
+  );
 }
