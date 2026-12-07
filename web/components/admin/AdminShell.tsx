@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 import type { AuthUser } from "@itqaan/shared";
 
-import { logoutAction, saveThemePreferenceAction } from "@/app/admin/actions";
+import { saveThemePreferenceAction } from "@/app/admin/actions";
+import UserMenu from "@/components/admin/UserMenu";
 import BrandLogo from "@/components/brand/BrandLogo";
 import { ThemeToggleButton } from "@/components/theme/ThemeToggle";
 import { navForRole } from "@/lib/admin/nav";
@@ -111,30 +112,7 @@ export default function AdminShell({ user, children }: { user: AuthUser; childre
 
           <div className="ml-auto flex items-center gap-2.5">
             <ThemeToggleButton className="size-10" onChange={(p) => void saveThemePreferenceAction(toServer(p))} />
-            <div className="hidden text-right sm:block">
-              <p className="text-sm font-semibold leading-tight">{user.name}</p>
-              <p className="text-xs text-muted-foreground">{user.role === "ADMIN" ? "Administrator" : "Editor"}</p>
-            </div>
-            <span
-              aria-hidden
-              className="flex size-10 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground"
-            >
-              {user.name
-                .split(/\s+/)
-                .map((part) => part[0])
-                .slice(0, 2)
-                .join("")
-                .toUpperCase()}
-            </span>
-            <form action={logoutAction}>
-              <button
-                type="submit"
-                className="flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium text-foreground/80 ring-1 ring-border transition hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                <LogOut aria-hidden className="size-4" />
-                <span className="hidden sm:inline">Sign out</span>
-              </button>
-            </form>
+            <UserMenu user={user} />
           </div>
         </header>
 
