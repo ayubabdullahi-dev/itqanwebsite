@@ -5,6 +5,7 @@ import "./globals.css";
 import { BrandProvider } from "@/components/brand/BrandProvider";
 import ThemeScript from "@/components/theme/ThemeScript";
 import { brandCss, getBrandSettings } from "@/lib/brand-settings";
+import { siteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const inter = Inter({
@@ -19,6 +20,8 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
+  // Makes relative links in search-engine and social previews absolute.
+  metadataBase: new URL(siteUrl()),
   title: "Itqaan | Technology Solutions",
   description:
     "ITQAAN Technology Solutions designs, develops and supports software, websites, ICT and cloud services for organizations in Somalia and the region.",

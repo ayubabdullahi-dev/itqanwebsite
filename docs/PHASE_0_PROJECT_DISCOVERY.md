@@ -444,13 +444,13 @@ Phases 6 and 8 can run in parallel once 3–5 are done. 1B can run in parallel w
 | **D7** | Light and dark mode for the public website and admin dashboard, with toggle and persistent preference | **Approved** |
 | D8 | Hosting and domains for Next.js and Express | **Open:** needed before Phase 2 |
 | D9 | Remove the stray root `package-lock.json` when creating the workspace root | **Open:** recommended |
-| **D10** | Contrast failures in the brand colour picker: **warn** (allow saving) or **block** (no save until AA passes)? | **New, open:** recommend block for body-text pairs and warn for large-text/decorative pairs |
-| **D11** | Allowed logo formats: PNG/WebP only, or also SVG (requires server-side sanitizing)? | **New, open:** recommend PNG/WebP now, SVG later with a sanitizer |
-| **D12** | Logo slots: full logo (light) required; dark logo optional; compact mark for the contracted header optional | **New, open:** recommended as described in §5.5 |
-| **D13** | Default theme for first-time visitors: System, Light or Dark | **New, open:** recommend System |
-| **D14** | Preview: dashboard preview panel only, or also a "preview on live site" mode for unsaved colours? | **New, open:** recommend the panel only in Phase 5; live-site preview later |
-| **D15** | Who may change brand settings | **New, open:** recommend ADMIN only |
-| **D16** | One-click restore of earlier palettes (history list) or audit log only | **New, open:** recommend audit log only for now |
+| **D10** | Contrast failures in the brand colour picker: **warn** (allow saving) or **block** (no save until AA passes)? | **Built as warnings (Phase 5); awaiting confirmation.** Text colours are chosen automatically and always reach about 4:1 |
+| **D11** | Allowed logo formats: PNG/WebP only, or also SVG (requires server-side sanitizing)? | **Built as recommended (Phase 5); awaiting confirmation.** See docs/DEPLOYMENT.md §5 |
+| **D12** | Logo slots: full logo (light) required; dark logo optional; compact mark for the contracted header optional | **Built: main logo + optional dark-background logo; no compact mark yet (Phase 5); awaiting confirmation** |
+| **D13** | Default theme for first-time visitors: System, Light or Dark | **Built as System (Phase 1B); awaiting confirmation** |
+| **D14** | Preview: dashboard preview panel only, or also a "preview on live site" mode for unsaved colours? | **Built as recommended (Phase 5); awaiting confirmation.** See docs/DEPLOYMENT.md §5 |
+| **D15** | Who may change brand settings | **Built as recommended (Phase 5); awaiting confirmation.** See docs/DEPLOYMENT.md §5 |
+| **D16** | One-click restore of earlier palettes (history list) or audit log only | **Built: no history; reset to defaults; changes logged (Phase 5); awaiting confirmation** |
 | **D17** | Hero sky artwork: keep its own fixed sky colours (exempt from the brand), and should site dark mode switch the hero to its night sky? | **New, open:** recommend keeping the sky exempt and showing the night sky in dark mode |
 
 ### Risks
