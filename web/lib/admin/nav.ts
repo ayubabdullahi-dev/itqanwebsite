@@ -36,8 +36,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: "Content",
     items: [
-      { label: "Products", href: "/admin/products", icon: Package, phase: 6, description: "Product pages, features and screenshots" },
-      { label: "Product categories", href: "/admin/product-categories", icon: FolderTree, phase: 6, description: "Group products by sector" },
+      { label: "Products", href: "/admin/products", icon: Package, description: "Product pages, features and screenshots" },
+      { label: "Product categories", href: "/admin/product-categories", icon: FolderTree, description: "Group products by sector" },
       { label: "Sub-products", href: "/admin/sub-products", icon: Layers, phase: 7, description: "Modules within a product" },
       { label: "Blog posts", href: "/admin/blog", icon: Newspaper, phase: 8, description: "Write, schedule and publish articles" },
       { label: "Blog categories", href: "/admin/blog-categories", icon: Tags, phase: 8, description: "Organise articles by topic" },

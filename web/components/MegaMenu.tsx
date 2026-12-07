@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, ChevronDown, type LucideIcon } from "lucide-react";
@@ -65,7 +65,6 @@ export function MegaMenu({
   const closeTimer = useRef<number | null>(null);
   const triggerRef = useRef<HTMLAnchorElement>(null);
   const panelId = useId();
-  const pathname = usePathname();
 
   const cancelClose = () => {
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
@@ -180,45 +179,9 @@ export function MegaMenu({
                   >
                     {column.title}
                   </Link>
-                  <ul className="space-y-1 px-3 py-3 xl:px-4">
-                    {column.items.map((item) => {
-                      const Icon = item.icon;
-                      const active = pathname === item.href;
-                      return (
-                        <li key={item.key}>
-                          <Link
-                            href={item.href}
-                            onClick={closeNow}
-                            aria-current={active ? "page" : undefined}
-                            className={cn(
-                              "group/item flex items-start gap-3 rounded-xl px-2 py-2.5 transition focus-visible:outline-2 focus-visible:outline-primary",
-                              active ? "bg-muted" : "hover:bg-muted"
-                            )}
-                          >
-                            {/* Plain line icon in brand blue; lime on hover. */}
-                            <Icon
-                              aria-hidden
-                              strokeWidth={1.8}
-                              className={cn(
-                                "mt-0.5 size-5 shrink-0 transition-colors duration-300",
-                                active
-                                  ? "text-[color-mix(in_oklab,var(--color-secondary),var(--ink)_15%)]"
-                                  : "text-primary group-hover/item:text-[color-mix(in_oklab,var(--color-secondary),var(--ink)_15%)]"
-                              )}
-                            />
-                            <span className="min-w-0">
-                              <span className="block text-[0.9rem] font-medium leading-5 text-foreground group-hover/item:text-primary">
-                                {item.title}
-                              </span>
-                              <span className="mt-1 block text-xs leading-5 text-foreground/55">
-                                {item.text}
-                              </span>
-                            </span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
+                  <Suspense fallback={<MenuItemList items={column.items} pathname={null} onNavigate={closeNow} />}>
+                    <CurrentMenuItemList items={column.items} onNavigate={closeNow} />
+                  </Suspense>
                 </section>
               ))}
             </div>
@@ -336,4 +299,58 @@ export function MobileMegaMenu({
       </div>
     </div>
   );
+}
+
+/**
+ * One column's links. The current page's link is highlighted; reading the
+ * address happens in CurrentMenuItemList inside <Suspense>, so pages rendered
+ * on demand (e.g. a newly published product) don't block on it. The fallback
+ * is the same list without the highlight.
+ */
+function MenuItemList({ items, pathname, onNavigate }: { items: MegaMenuItem[]; pathname: string | null; onNavigate: () => void }) {
+  return (
+    <ul className="space-y-1 px-3 py-3 xl:px-4">
+      {items.map((item) => {
+        const Icon = item.icon;
+        const active = pathname === item.href;
+        return (
+          <li key={item.key}>
+            <Link
+              href={item.href}
+              onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "group/item flex items-start gap-3 rounded-xl px-2 py-2.5 transition focus-visible:outline-2 focus-visible:outline-primary",
+                active ? "bg-muted" : "hover:bg-muted"
+              )}
+            >
+              {/* Plain line icon in brand blue; lime on hover. */}
+              <Icon
+                aria-hidden
+                strokeWidth={1.8}
+                className={cn(
+                  "mt-0.5 size-5 shrink-0 transition-colors duration-300",
+                  active
+                    ? "text-[color-mix(in_oklab,var(--color-secondary),var(--ink)_15%)]"
+                    : "text-primary group-hover/item:text-[color-mix(in_oklab,var(--color-secondary),var(--ink)_15%)]"
+                )}
+              />
+              <span className="min-w-0">
+                <span className="block text-[0.9rem] font-medium leading-5 text-foreground group-hover/item:text-primary">
+                  {item.title}
+                </span>
+                <span className="mt-1 block text-xs leading-5 text-foreground/55">
+                  {item.text}
+                </span>
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function CurrentMenuItemList(props: { items: MegaMenuItem[]; onNavigate: () => void }) {
+  return <MenuItemList {...props} pathname={usePathname()} />;
 }

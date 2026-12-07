@@ -130,6 +130,26 @@ The database stays on Neon; Supabase is used for file storage only.
 - Without a database, `GET /api/brand` still answers with the defaults.
 - The website caches these settings and refreshes them the moment an administrator saves, with no redeploy.
 
+## Products (Phase 6)
+
+| Method | Path | Who | |
+|---|---|---|---|
+| `GET` | `/api/products` | public | Published products, in display order |
+| `GET` | `/api/products/:slug` | public | One published product |
+| `GET` `POST` | `/api/admin/products` | ADMIN, EDITOR | List (`search`, `status`, `categoryId`) / create |
+| `GET` `PUT` | `/api/admin/products/:id` | ADMIN, EDITOR | Read / update (including status) |
+| `DELETE` | `/api/admin/products/:id` | ADMIN | Delete |
+| `GET` `POST` | `/api/admin/product-categories` | ADMIN, EDITOR | List (with product counts) / create |
+| `PUT` | `/api/admin/product-categories/:id` | ADMIN, EDITOR | Update |
+| `DELETE` | `/api/admin/product-categories/:id` | ADMIN | Delete (409 while products use it) |
+
+- **Workflow:** `DRAFT` → `PUBLISHED` → `ARCHIVED`. Only published products reach the website. The first publication date is kept when a product is edited or re-published. Publishing requires at least one feature and one benefit.
+- **Content:** the page sections (sectors, app screen labels, benefits, features, steps, FAQs) are JSON checked by `productInputSchema` in `@itqaan/shared`. Icons are names from `PRODUCT_ICON_NAMES`.
+- **Accent colour (D6):** a brand token (`primary`, `secondary`, `accent`), which follows Brand identity and dark mode, or a custom `#RRGGBB`.
+- **Images:** a main image and up to 12 screenshots from the media library (content images). An image in use can't be deleted there.
+- **Web addresses (slugs)** are unique; a duplicate gets a 409 `slug_taken`.
+- **Sample products:** `npm run products:import-samples -w @itqaan/api` imports the three sample products (marked "Sample") into an empty catalogue, so the site shows what it showed before Phase 6. It does nothing if products already exist. Replace them with the real products before launch.
+
 ## Conventions
 
 - **Errors:** every error response is `{ "error": { "code", "message", "details?" } }`

@@ -16,6 +16,9 @@ import { HttpError } from "./lib/http-error.js";
 import { adminBrandRouter, publicBrandRouter } from "./brand/brand.routes.js";
 import { BrandService } from "./brand/brand.service.js";
 import { mediaRouter } from "./media/media.routes.js";
+import { ProductCategoryService } from "./products/product-categories.service.js";
+import { adminProductCategoriesRouter, adminProductsRouter, publicProductsRouter } from "./products/products.routes.js";
+import { ProductService } from "./products/products.service.js";
 import { MediaService } from "./media/media.service.js";
 import { IMMUTABLE_CACHE, LocalStorage, createStorage, type MediaStorage } from "./media/storage.js";
 import { errorHandler, notFound } from "./middleware/error-handler.js";
@@ -91,10 +94,19 @@ export function createApp({ env, logger, db, storage = createStorage(env) }: App
     const brand = new BrandService(db, logger);
     app.use("/api/brand", publicBrandRouter({ service: brand }));
     app.use("/api/admin/brand", adminBrandRouter({ service: brand, db, env }));
-    app.use("/api/admin/media", mediaRouter({ service: new MediaService(db, storage, logger, [brand.usageCheck]), db, env }));
+    const products = new ProductService(db, logger);
+    const categories = new ProductCategoryService(db, logger);
+    app.use("/api/products", publicProductsRouter({ products }));
+    app.use("/api/admin/product-categories", adminProductCategoriesRouter({ categories, db, env }));
+    app.use("/api/admin/products", adminProductsRouter({ products, db, env }));
+    app.use(
+      "/api/admin/media",
+      mediaRouter({ service: new MediaService(db, storage, logger, [brand.usageCheck, products.usageCheck]), db, env })
+    );
   } else {
     // The website still gets the approved default brand without a database.
     app.get("/api/brand", (_req, res) => void res.json(defaultBrandSettings()));
+    app.get("/api/products", (_req, res) => void res.json({ items: [] }));
     app.use(["/api/auth", "/api/admin"], () => {
       throw new HttpError(503, "database_not_configured", "This is unavailable: the database is not configured");
     });

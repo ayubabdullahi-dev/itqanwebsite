@@ -4,3 +4,4 @@ export * from "./brand.ts";
 export * from "./brand-settings.ts";
 export * from "./color.ts";
 export * from "./media.ts";
+export * from "./products.ts";

@@ -19,12 +19,14 @@ export default function ProductSideNav({
   name,
   icon,
   accent,
+  accentForeground,
   sections,
   hideWhenVisibleId,
 }: {
   name: string;
   icon: ReactNode;
   accent: string;
+  accentForeground: string;
   sections: SideNavSection[];
   hideWhenVisibleId: string;
 }) {
@@ -101,7 +103,7 @@ export default function ProductSideNav({
     <aside
       aria-label={`${name} sections`}
       ref={cardRef}
-      style={{ "--product-accent": accent, top: top ?? undefined } as CSSProperties}
+      style={{ "--product-accent": accent, "--product-accent-foreground": accentForeground, top: top ?? undefined } as CSSProperties}
       className={cn(
         // Until measured (first paint), fall back to sitting below the tall header.
         "fixed right-6 z-30 hidden w-56 transition-[opacity,translate,top] duration-300 motion-reduce:transition-none xl:block",
@@ -111,7 +113,7 @@ export default function ProductSideNav({
     >
       <div className="rounded-[1.5rem] bg-card/90 p-5 shadow-[0_24px_60px_-28px_color-mix(in_oklab,var(--ink)_40%,transparent)] ring-1 ring-foreground/8 backdrop-blur-xl">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--product-accent)] text-white">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--product-accent)] text-[var(--product-accent-foreground)]">
             {icon}
           </span>
           <span className="text-sm font-semibold leading-5 text-foreground">{name}</span>
