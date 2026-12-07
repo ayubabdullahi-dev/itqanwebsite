@@ -1,13 +1,13 @@
 import type { CSSProperties } from "react";
 
-import type { SnippetKind } from "@/lib/products";
+import type { SnippetKind } from "@itqaan/shared";
 
 /**
  * Small UI fragments drawn in code, shown beside each product feature
  * (Stripe-style split cards). Decorative only.
  */
-export default function FeatureSnippet({ kind, accent }: { kind: SnippetKind; accent: string }) {
-  const style = { "--product-accent": accent } as CSSProperties;
+export default function FeatureSnippet({ kind, accent, accentForeground }: { kind: SnippetKind; accent: string; accentForeground: string }) {
+  const style = { "--product-accent": accent, "--product-accent-foreground": accentForeground } as CSSProperties;
   return (
     <div aria-hidden style={style} className="theme-light w-full max-w-sm rounded-2xl bg-card p-5 shadow-[0_24px_50px_-30px_color-mix(in_oklab,var(--ink)_45%,transparent)] ring-1 ring-foreground/8">
       {kind === "chart" && <Chart />}
@@ -70,7 +70,7 @@ function Calendar() {
           <span
             key={i}
             className={`flex aspect-square items-center justify-center rounded-md text-[0.6rem] font-semibold ${
-              marked.has(i) ? "bg-[var(--product-accent)] text-white" : "bg-surface-subtle text-foreground/45"
+              marked.has(i) ? "bg-[var(--product-accent)] text-[var(--product-accent-foreground)]" : "bg-surface-subtle text-foreground/45"
             }`}
           >
             {i + 1}
@@ -86,7 +86,7 @@ function ReceiptCard() {
     <>
       <div className="flex items-center justify-between">
         <Line w="38%" />
-        <span className="rounded-full bg-[var(--product-accent)] px-2.5 py-0.5 text-[0.65rem] font-semibold text-white">Paid</span>
+        <span className="rounded-full bg-[var(--product-accent)] px-2.5 py-0.5 text-[0.65rem] font-semibold text-[var(--product-accent-foreground)]">Paid</span>
       </div>
       <div className="mt-5 space-y-3 border-b border-dashed border-foreground/15 pb-4">
         {[60, 48, 70].map((w, i) => (

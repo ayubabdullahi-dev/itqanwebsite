@@ -1,31 +1,42 @@
 import { Suspense, type CSSProperties } from "react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Plus } from "lucide-react";
 
 import SkyBackdrop from "@/components/blog/SkyBackdrop";
-import AppMockup from "@/components/products/AppMockup";
 import ProductSideNav from "@/components/products/ProductSideNav";
 import FeatureSnippet from "@/components/products/FeatureSnippet";
+import ProductVisual from "@/components/products/ProductVisual";
 import SampleBadge from "@/components/products/SampleBadge";
 import CtaBand from "@/components/services/CtaBand";
 import RevealOnScroll from "@/components/services/RevealOnScroll";
 import { cn } from "@/lib/utils";
-import { PRODUCTS, getProduct } from "@/lib/products";
+import { ProductIcon } from "@/lib/product-icons";
+import { getProduct, getProducts } from "@/lib/products";
 
-/** Every product page is generated at build time from lib/products.ts. */
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ slug: p.slug }));
+/**
+ * Published products are pre-rendered at build time; products published later
+ * render on their first visit. Cache Components needs at least one entry, so
+ * an empty catalogue yields a placeholder that renders the 404 page.
+ */
+export async function generateStaticParams() {
+  const slugs = (await getProducts()).map((p) => ({ slug: p.slug }));
+  return slugs.length > 0 ? slugs : [{ slug: "__no-products__" }];
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/products/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = await getProduct(slug);
   if (!product) return { title: "Product not found | Itqaan" };
-  return { title: `${product.name} | Itqaan`, description: product.description };
+  return {
+    title: product.seoTitle || `${product.name} | Itqaan`,
+    description: product.seoDescription || product.description,
+    openGraph: product.cover ? { images: [{ url: product.cover.url, width: product.cover.width, height: product.cover.height }] } : undefined,
+  };
 }
 
 /** `params` read inside <Suspense> so moving between products stays instant. */
@@ -46,12 +57,12 @@ const SECTIONS = [
 
 async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "params">) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = await getProduct(slug);
   if (!product) notFound();
 
-  const Icon = product.icon;
-  const accent = { "--product-accent": product.accent } as CSSProperties;
-  const others = PRODUCTS.filter((p) => p.slug !== product.slug);
+  const accent = { "--product-accent": product.accent, "--product-accent-foreground": product.accentForeground } as CSSProperties;
+  const others = (await getProducts()).filter((p) => p.slug !== product.slug);
+  const sections = product.modules.length > 0 ? [...SECTIONS.slice(0, 2), { id: "modules", label: "Modules" }, ...SECTIONS.slice(2)] : SECTIONS;
 
   return (
     <main className="overflow-x-clip bg-background" style={accent}>
@@ -60,13 +71,13 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
       <div className="sticky top-[94px] z-30 xl:hidden border-b border-foreground/8 bg-card/90 backdrop-blur-xl backdrop-saturate-[0.3]">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <span className="flex min-w-0 items-center gap-2.5 font-semibold text-foreground">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--product-accent)] text-white">
-              <Icon aria-hidden className="size-4" />
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--product-accent)] text-[var(--product-accent-foreground)]">
+              <ProductIcon name={product.icon} aria-hidden className="size-4" />
             </span>
             <span className="truncate">{product.name}</span>
           </span>
           <nav aria-label="Product sections" className="hidden items-center gap-1 md:flex">
-            {SECTIONS.map((s) => (
+            {sections.map((s) => (
               <a
                 key={s.id}
                 href={`#${s.id}`}
@@ -87,9 +98,10 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
 
       <ProductSideNav
         name={product.name}
-        icon={<Icon aria-hidden className="size-5" />}
+        icon={<ProductIcon name={product.icon} aria-hidden className="size-5" />}
         accent={product.accent}
-        sections={SECTIONS}
+        accentForeground={product.accentForeground}
+        sections={sections}
         hideWhenVisibleId="product-cta"
       />
 
@@ -99,12 +111,16 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
           {/* Same panel background as the rest of the site: 2% navy, faint dots, thin green glow. */}
           <SkyBackdrop />
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="rounded-full bg-[var(--product-accent)] px-3 py-1 text-xs font-semibold text-white">
-              {product.status}
-            </span>
-            <span className="rounded-full bg-card px-3 py-1 text-xs font-semibold text-foreground/70 ring-1 ring-foreground/10">
-              {product.category}
-            </span>
+            {product.status && (
+              <span className="rounded-full bg-[var(--product-accent)] px-3 py-1 text-xs font-semibold text-[var(--product-accent-foreground)]">
+                {product.status}
+              </span>
+            )}
+            {product.category && (
+              <span className="rounded-full bg-card px-3 py-1 text-xs font-semibold text-foreground/70 ring-1 ring-foreground/10">
+                {product.category}
+              </span>
+            )}
             {product.sample && <SampleBadge />}
           </div>
           <h1 className="mx-auto mt-6 max-w-4xl text-balance text-[2.3rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-5xl lg:text-6xl">
@@ -130,7 +146,7 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
             </a>
           </div>
           <div data-reveal className="mx-auto mt-14 max-w-5xl">
-            <AppMockup product={product} />
+            <ProductVisual product={product} priority sizes="(min-width: 1024px) 64rem, 100vw" />
           </div>
         </section>
 
@@ -154,7 +170,6 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
           </h2>
           <div className="mt-10 space-y-5">
             {product.features.map((f) => {
-              const FIcon = f.icon;
               return (
                 <article
                   key={f.title}
@@ -162,20 +177,83 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
                   className="grid overflow-hidden rounded-[1.75rem] ring-1 ring-foreground/10 md:grid-cols-2"
                 >
                   <div className="flex flex-col justify-center p-7 sm:p-10">
-                    <span className="flex size-11 items-center justify-center rounded-xl bg-[var(--product-accent)] text-white">
-                      <FIcon aria-hidden className="size-5" />
+                    <span className="flex size-11 items-center justify-center rounded-xl bg-[var(--product-accent)] text-[var(--product-accent-foreground)]">
+                      <ProductIcon name={f.icon} aria-hidden className="size-5" />
                     </span>
                     <h3 className="mt-5 text-xl font-semibold text-foreground sm:text-2xl">{f.title}</h3>
                     <p className="mt-3 text-base leading-7 text-foreground/70">{f.text}</p>
                   </div>
                   <div className="flex items-center justify-center bg-surface-subtle p-7 sm:p-10">
-                    <FeatureSnippet kind={f.snippet} accent={product.accent} />
+                    <FeatureSnippet kind={f.snippet} accent={product.accent} accentForeground={product.accentForeground} />
                   </div>
                 </article>
               );
             })}
           </div>
         </section>
+
+        {/* Modules (sub-products, decision D4): each has its own page */}
+        {product.modules.length > 0 && (
+          <section id="modules" aria-labelledby="modules-heading" className="mx-auto max-w-6xl scroll-mt-40 px-5 pt-20 sm:px-8 sm:pt-24">
+            <h2 id="modules-heading" data-reveal className="text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
+              Modules <span className="text-primary">you can add</span>
+            </h2>
+            <p data-reveal className="mt-3 max-w-2xl text-base leading-7 text-foreground/70">
+              Start with what you need and add more as you grow.
+            </p>
+            <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {product.modules.map((m) => (
+                <li key={m.slug} data-reveal className="flex">
+                  <Link
+                    href={`/products/${product.slug}/${m.slug}`}
+                    className="group/module flex w-full flex-col rounded-[1.5rem] bg-card p-6 ring-1 ring-foreground/10 transition hover:shadow-[0_24px_50px_-30px_color-mix(in_oklab,var(--ink)_40%,transparent)] hover:ring-foreground/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    <span className="flex size-11 items-center justify-center rounded-xl bg-[var(--product-accent)] text-[var(--product-accent-foreground)]">
+                      <ProductIcon name={m.icon} aria-hidden className="size-5" />
+                    </span>
+                    <span className="mt-4 text-lg font-semibold text-foreground group-hover/module:text-primary">{m.name}</span>
+                    <span className="mt-1.5 flex-1 text-sm leading-6 text-foreground/65">{m.summary}</span>
+                    <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                      Learn more
+                      <ArrowRight aria-hidden className="size-4 transition-transform group-hover/module:translate-x-1" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* Screenshots (uploaded in Admin → Products) */}
+        {product.screenshots.length > 0 && (
+          <section aria-labelledby="screens-heading" className="mx-auto max-w-6xl px-5 pt-20 sm:px-8 sm:pt-24">
+            <h2 id="screens-heading" data-reveal className="text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
+              See it <span className="text-primary">in action</span>
+            </h2>
+            <ul className="mt-10 grid gap-6 md:grid-cols-2">
+              {product.screenshots.map((shot) => (
+                <li key={shot.mediaId} data-reveal>
+                  <figure className="m-0">
+                    <div className="overflow-hidden rounded-[1.25rem] bg-card ring-1 ring-foreground/10">
+                      <Image
+                        src={shot.url}
+                        alt={shot.altText || shot.caption || `${product.name} screen`}
+                        width={shot.width}
+                        height={shot.height}
+                        sizes="(min-width: 768px) 36rem, 100vw"
+                        unoptimized={!shot.optimize}
+                        placeholder={shot.blurDataUrl ? "blur" : "empty"}
+                        blurDataURL={shot.blurDataUrl}
+                        className="h-auto w-full"
+                      />
+                    </div>
+                    {shot.caption && <figcaption className="mt-3 text-sm text-foreground/65">{shot.caption}</figcaption>}
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* Who it's for */}
         <section className="mx-auto max-w-6xl px-5 pt-20 sm:px-8 sm:pt-24">
@@ -199,7 +277,7 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
           <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {product.steps.map((step, i) => (
               <li key={step.title} data-reveal className="rounded-[1.5rem] bg-muted p-6">
-                <span className="flex size-9 items-center justify-center rounded-full bg-[var(--product-accent)] text-sm font-semibold text-white">
+                <span className="flex size-9 items-center justify-center rounded-full bg-[var(--product-accent)] text-sm font-semibold text-[var(--product-accent-foreground)]">
                   {i + 1}
                 </span>
                 <h3 className="mt-4 font-semibold text-foreground">{step.title}</h3>
@@ -227,13 +305,15 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
               </details>
             ))}
           </div>
-          <p data-reveal className="mt-8 text-sm text-foreground/60">
-            Built and supported by our{" "}
-            <Link href={product.service.href} className="font-semibold text-primary hover:underline">
-              {product.service.label}
-            </Link>{" "}
-            team.
-          </p>
+          {product.service && (
+            <p data-reveal className="mt-8 text-sm text-foreground/60">
+              Built and supported by our{" "}
+              <Link href={product.service.href} className="font-semibold text-primary hover:underline">
+                {product.service.label}
+              </Link>{" "}
+              team.
+            </p>
+          )}
         </section>
 
         {/* Other products */}
@@ -244,15 +324,14 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
             </h2>
             <ul className="mt-8 grid gap-5 md:grid-cols-2">
               {others.map((p) => {
-                const PIcon = p.icon;
                 return (
                   <li key={p.slug} data-reveal>
                     <Link
                       href={`/products/${p.slug}`}
                       className="group/other flex items-center gap-5 rounded-[1.5rem] p-5 ring-1 ring-foreground/10 transition hover:shadow-[0_24px_50px_-30px_color-mix(in_oklab,var(--ink)_40%,transparent)] hover:ring-foreground/20"
                     >
-                      <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl text-white" style={{ backgroundColor: p.accent }}>
-                        <PIcon aria-hidden className="size-6" />
+                      <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: p.accent, color: p.accentForeground }}>
+                        <ProductIcon name={p.icon} aria-hidden className="size-6" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold text-foreground group-hover/other:text-primary">{p.name}</span>

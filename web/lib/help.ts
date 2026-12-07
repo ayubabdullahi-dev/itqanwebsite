@@ -439,7 +439,7 @@ export const SEARCH_INDEX = ALL_ARTICLES.map((a) => ({
   summary: a.summary,
   collection: a.collection.title,
   text: a.body
-    .map((b) => ("text" in b ? b.text : b.items.join(" ")))
+    .map((b) => ("text" in b ? b.text : "items" in b ? b.items.join(" ") : ""))
     .join(" "),
 }));
 

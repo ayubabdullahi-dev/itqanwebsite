@@ -2,13 +2,7 @@ import Link from "next/link";
 import { Mail, MapPin } from "lucide-react";
 
 import BrandLogo from "@/components/brand/BrandLogo";
-import { PRODUCTS } from "@/lib/products";
-
-/** Built from lib/products.ts, so new products appear here automatically. */
-const productLinks = [
-  ...PRODUCTS.map((p) => ({ label: p.name, href: `/products/${p.slug}` })),
-  { label: "All Products", href: "/products" },
-];
+import { getProducts } from "@/lib/products";
 
 const resourceLinks = [
   { label: "About", href: "/about" },
@@ -16,7 +10,12 @@ const resourceLinks = [
   { label: "Blog", href: "/blog" },
 ];
 
-export default function SiteFooter() {
+/** Product links come from the published products, so new products appear here automatically. */
+export default async function SiteFooter() {
+  const productLinks = [
+    ...(await getProducts()).map((p) => ({ label: p.name, href: `/products/${p.slug}` })),
+    { label: "All Products", href: "/products" },
+  ];
   return (
     <footer className="bg-background">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_0.7fr_1fr] lg:gap-12 lg:px-10 lg:py-16">

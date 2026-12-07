@@ -35,22 +35,36 @@ export async function accessToken() {
   return (await cookies()).get(ACCESS_COOKIE)?.value ?? null;
 }
 
+export type SessionState =
+  | { kind: "user"; user: AuthUser }
+  | { kind: "sign-in" }
+  | { kind: "api-down" };
+
 /**
- * The signed-in staff member, checked with the API on every request
- * (deduplicated within one render by React's cache). proxy.ts keeps the
- * access token fresh, so a missing or rejected token means "not signed in".
- * This is the dashboard's Data Access Layer entry point.
+ * Resolves the dashboard session once per request. Distinguishes "not signed
+ * in" from "API offline" so a stopped API does not look like a bad password.
  */
-export const getCurrentUser = cache(async (): Promise<AuthUser | null> => {
+export const resolveSession = cache(async (): Promise<SessionState> => {
   const token = await accessToken();
-  if (!token) return null;
+  if (!token) return { kind: "sign-in" };
   const result = await api<{ user: AuthUser }>("/auth/me", { accessToken: token });
-  return result.ok ? result.data.user : null;
+  if (result.ok) return { kind: "user", user: result.data.user };
+  if (result.error.code === "api_unreachable") return { kind: "api-down" };
+  return { kind: "sign-in" };
 });
 
-/** Use in dashboard pages and layouts: the user, or a redirect to sign in. */
+/** The signed-in staff member, or null if there is no valid session. */
+export const getCurrentUser = cache(async (): Promise<AuthUser | null> => {
+  const session = await resolveSession();
+  return session.kind === "user" ? session.user : null;
+});
+
+/** Use in dashboard pages: the user, a sign-in redirect, or an API-offline error. */
 export async function requireUser(): Promise<AuthUser> {
-  const user = await getCurrentUser();
-  if (!user) redirect(LOGIN_PATH);
-  return user;
+  const session = await resolveSession();
+  if (session.kind === "user") return session.user;
+  if (session.kind === "api-down") {
+    throw new Error("ITQAAN_API_UNREACHABLE");
+  }
+  redirect(LOGIN_PATH);
 }

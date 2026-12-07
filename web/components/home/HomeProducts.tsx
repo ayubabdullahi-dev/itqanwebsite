@@ -2,14 +2,17 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
 import SkyBackdrop from "@/components/blog/SkyBackdrop";
-import AppMockup from "@/components/products/AppMockup";
+import ProductVisual from "@/components/products/ProductVisual";
 import SampleBadge from "@/components/products/SampleBadge";
 import RevealOnScroll from "@/components/services/RevealOnScroll";
 import { SectionButton, SectionIntro } from "@/components/home/SectionIntro";
-import { PRODUCTS } from "@/lib/products";
+import { ProductIcon } from "@/lib/product-icons";
+import { getProducts } from "@/lib/products";
 
-/** Homepage "Our Products": a card per product (from lib/products.ts). */
-export default function HomeProducts() {
+/** Homepage "Our Products": a card per published product. */
+export default async function HomeProducts() {
+  const products = await getProducts();
+  if (products.length === 0) return null;
   return (
     <section aria-labelledby="home-products-heading" className="relative isolate py-20 sm:py-28">
       <SkyBackdrop rising />
@@ -24,9 +27,8 @@ export default function HomeProducts() {
           />
 
           <ul className="mt-12 grid gap-6 sm:mt-16 md:grid-cols-2 xl:grid-cols-3">
-            {PRODUCTS.map((product) => {
-              const Icon = product.icon;
-              return (
+            {products.map((product) => {
+                            return (
                 <li key={product.slug} data-reveal className="flex">
                   <Link
                     href={`/products/${product.slug}`}
@@ -37,7 +39,7 @@ export default function HomeProducts() {
                       className="relative px-6 pt-6"
                       style={{ background: `linear-gradient(180deg, color-mix(in oklab, ${product.accent} 14%, var(--card)), var(--card))` }}
                     >
-                      <AppMockup
+                      <ProductVisual
                         product={product}
                         className="rounded-b-none shadow-[0_20px_40px_-24px_color-mix(in_oklab,var(--ink)_50%,transparent)] transition-transform duration-500 group-hover/prod:-translate-y-1 motion-reduce:transition-none"
                       />
@@ -45,15 +47,17 @@ export default function HomeProducts() {
                     <div className="flex flex-1 flex-col border-t border-foreground/8 p-6">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-white"
-                          style={{ backgroundColor: product.accent }}
+                          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
+                          style={{ backgroundColor: product.accent, color: product.accentForeground }}
                         >
-                          <Icon aria-hidden className="size-3.5" />
+                          <ProductIcon name={product.icon} aria-hidden className="size-3.5" />
                           {product.category}
                         </span>
-                        <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-foreground/65">
-                          {product.status}
-                        </span>
+                        {product.status && (
+                          <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-foreground/65">
+                            {product.status}
+                          </span>
+                        )}
                         {product.sample && <SampleBadge />}
                       </div>
                       <h3 className="mt-4 flex items-start justify-between gap-3 text-xl font-semibold tracking-tight text-foreground transition group-hover/prod:text-primary">

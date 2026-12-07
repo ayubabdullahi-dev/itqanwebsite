@@ -2,11 +2,10 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { loadEnv } from "../config/env.js";
-import { IMMUTABLE_CACHE, LocalStorage, S3Storage, createStorage } from "./storage.js";
+import { LocalStorage, SupabaseStorage, createStorage, supabasePublicBase, type SupabaseBucket } from "./storage.js";
 
 const KEY = "media/2026/12/abc123def456.webp";
 
@@ -37,38 +36,59 @@ describe("LocalStorage", () => {
   );
 });
 
-describe("S3Storage", () => {
-  const sent: unknown[] = [];
-  const client = { send: async (command: unknown) => void sent.push(command) };
-  const storage = new S3Storage(client as never, "itqaan-media", "https://itqaan-media.s3.eu-central-1.amazonaws.com");
+describe("SupabaseStorage", () => {
+  const BASE = "https://abcdefgh.supabase.co/storage/v1/object/public/itqaan-media";
+  const calls: { op: string; args: unknown[] }[] = [];
+  let failWith: string | null = null;
+  const bucket: SupabaseBucket = {
+    upload: async (...args) => (calls.push({ op: "upload", args }), { error: failWith ? { message: failWith } : null }),
+    remove: async (...args) => (calls.push({ op: "remove", args }), { error: failWith ? { message: failWith } : null }),
+  };
+  const storage = new SupabaseStorage(bucket, BASE);
 
-  it("uploads with the right type and long-lived caching, and deletes by key", async () => {
+  it("uploads with the right type, year-long caching and no overwrite; deletes by key", async () => {
     await storage.put(KEY, Buffer.from("img"), "image/webp");
     await storage.delete(KEY);
-    const [put, del] = sent as [PutObjectCommand, DeleteObjectCommand];
-    expect(put).toBeInstanceOf(PutObjectCommand);
-    expect(put.input).toMatchObject({ Bucket: "itqaan-media", Key: KEY, ContentType: "image/webp", CacheControl: IMMUTABLE_CACHE });
-    expect(put.input).not.toHaveProperty("ACL");
-    expect(del).toBeInstanceOf(DeleteObjectCommand);
-    expect(del.input).toEqual({ Bucket: "itqaan-media", Key: KEY });
-    expect(storage.publicUrl(KEY)).toBe(`https://itqaan-media.s3.eu-central-1.amazonaws.com/${KEY}`);
+    expect(calls[0]).toEqual({
+      op: "upload",
+      args: [KEY, Buffer.from("img"), { contentType: "image/webp", cacheControl: "31536000", upsert: false }],
+    });
+    expect(calls[1]).toEqual({ op: "remove", args: [[KEY]] });
+    expect(storage.publicUrl(KEY)).toBe(`${BASE}/${KEY}`);
   });
 
-  it("refuses unsafe keys before calling AWS", async () => {
-    sent.length = 0;
+  it("reports Supabase errors instead of ignoring them", async () => {
+    failWith = "The resource already exists";
+    await expect(storage.put(KEY, Buffer.from("img"), "image/webp")).rejects.toThrow(/Supabase upload failed: The resource already exists/);
+    await expect(storage.delete(KEY)).rejects.toThrow(/Supabase delete failed/);
+    failWith = null;
+  });
+
+  it("refuses unsafe keys before calling Supabase", async () => {
+    calls.length = 0;
     await expect(storage.put("../x.png", Buffer.from("x"), "image/png")).rejects.toThrow(/Refusing/);
-    expect(sent).toHaveLength(0);
+    await expect(storage.delete("media/../../secrets.png")).rejects.toThrow(/Refusing/);
+    expect(calls).toHaveLength(0);
   });
 });
 
 describe("createStorage", () => {
   const SECRET = { JWT_SECRET: "x".repeat(40) };
-  it("uses local disk by default and S3 when configured", () => {
+  const SUPA = { STORAGE_DRIVER: "supabase", SUPABASE_URL: "https://abcdefgh.supabase.co/", SUPABASE_SECRET_KEY: "sb_secret_" + "k".repeat(30) };
+
+  it("uses local disk by default", () => {
     expect(createStorage(loadEnv({ ...SECRET })).driver).toBe("local");
-    const s3 = createStorage(
-      loadEnv({ ...SECRET, STORAGE_DRIVER: "s3", AWS_REGION: "eu-central-1", S3_BUCKET: "b", MEDIA_PUBLIC_BASE_URL: "https://cdn.example.com/" })
-    );
-    expect(s3.driver).toBe("s3");
-    expect(s3.publicUrl(KEY)).toBe(`https://cdn.example.com/${KEY}`);
+  });
+
+  it("uses Supabase when configured, with the bucket's public URL", () => {
+    const storage = createStorage(loadEnv({ ...SECRET, ...SUPA }));
+    expect(storage.driver).toBe("supabase");
+    expect(storage.publicUrl(KEY)).toBe(`https://abcdefgh.supabase.co/storage/v1/object/public/itqaan-media/${KEY}`);
+    expect(supabasePublicBase("https://x.supabase.co", "my-bucket")).toBe("https://x.supabase.co/storage/v1/object/public/my-bucket");
+  });
+
+  it("can serve files from a custom domain instead", () => {
+    const storage = createStorage(loadEnv({ ...SECRET, ...SUPA, MEDIA_PUBLIC_BASE_URL: "https://media.itqanict.com/" }));
+    expect(storage.publicUrl(KEY)).toBe(`https://media.itqanict.com/${KEY}`);
   });
 });

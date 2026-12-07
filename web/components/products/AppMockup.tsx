@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 
-import { cn } from "@/lib/utils";
+import { ProductIcon } from "@/lib/product-icons";
 import type { Product } from "@/lib/products";
+import { cn } from "@/lib/utils";
 
 /**
  * A product screen drawn in code (browser window, sidebar, stats, chart and
@@ -12,11 +13,10 @@ export default function AppMockup({
   product,
   className,
 }: {
-  product: Product;
+  product: Pick<Product, "icon" | "accent" | "accentForeground" | "screen">;
   className?: string;
 }) {
-  const accent = { "--product-accent": product.accent } as CSSProperties;
-  const Icon = product.icon;
+  const accent = { "--product-accent": product.accent, "--product-accent-foreground": product.accentForeground } as CSSProperties;
   const bars = [42, 58, 50, 72, 64, 86, 70, 92, 78, 66, 88, 96];
 
   return (
@@ -38,10 +38,10 @@ export default function AppMockup({
 
       <div className="flex aspect-[16/9.5]">
         {/* Sidebar */}
-        <div className="flex w-[22%] flex-col gap-[0.6cqw] bg-[var(--product-accent)] p-[1.8cqw] text-white">
+        <div className="flex w-[22%] flex-col gap-[0.6cqw] bg-[var(--product-accent)] p-[1.8cqw] text-[var(--product-accent-foreground)]">
           <div className="mb-[1.4cqw] flex items-center gap-[1cqw]">
             <span className="flex size-[3.4cqw] items-center justify-center rounded-[0.8cqw] bg-white/20">
-              <Icon className="size-[60%]" />
+              <ProductIcon name={product.icon} className="size-[60%]" />
             </span>
             <span className="h-[1.1cqw] w-[45%] rounded-full bg-card/60" />
           </div>
@@ -50,7 +50,7 @@ export default function AppMockup({
               key={item}
               className={cn(
                 "truncate rounded-[0.7cqw] px-[1.2cqw] py-[0.8cqw] text-[1.45cqw] font-medium",
-                i === 0 ? "bg-white/20 text-white" : "text-white/75"
+                i === 0 ? "bg-white/20" : "opacity-75"
               )}
             >
               {item}

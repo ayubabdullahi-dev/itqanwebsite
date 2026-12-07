@@ -1,16 +1,18 @@
 import Header from "@/components/Header";
 import SiteFooter from "@/components/contact/SiteFooter";
+import { ProductsNavProvider } from "@/components/products/ProductsNavProvider";
+import { getProductNav } from "@/lib/products";
 
 /**
  * Public website chrome: header and footer around every public page.
  * (The top contact bar, components/Tobbar.tsx, is switched off for now.)
  */
-export default function SiteLayout({ children }: LayoutProps<"/">) {
+export default async function SiteLayout({ children }: LayoutProps<"/">) {
   return (
-    <>
+    <ProductsNavProvider products={await getProductNav()}>
       <Header />
       <div className="flex-1">{children}</div>
       <SiteFooter />
-    </>
+    </ProductsNavProvider>
   );
 }

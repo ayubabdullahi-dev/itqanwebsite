@@ -27,6 +27,11 @@ const envSchema = z
       .regex(/^postgres(ql)?:\/\//, "must be a postgres:// or postgresql:// connection string")
       .optional(),
     /** Comma-separated browser origins allowed to call the API (website, admin). */
+    /**
+     * Most database connections the API opens (default: the driver's 10). Set 1
+     * for the local `prisma dev` server, which handles one connection at a time.
+     */
+    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).optional(),
     CORS_ORIGINS: origins.default(["http://localhost:3000"]),
     LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
     /** Number of reverse proxies in front of the API (for correct client IPs). */
@@ -37,27 +42,30 @@ const envSchema = z
     /** Access tokens are short-lived; sessions continue via refresh tokens. */
     ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
-    /** Where uploaded images are kept: AWS S3 (production) or local disk (development). */
-    STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
+    /** Where uploaded images are kept: Supabase Storage (production) or local disk (development). */
+    STORAGE_DRIVER: z.enum(["local", "supabase"]).default("local"),
     /** Local driver: folder for files, relative to the API's working directory. */
     LOCAL_STORAGE_DIR: z.string().default("storage"),
     /**
-     * Public address in front of stored files, e.g. https://<bucket>.s3.<region>.amazonaws.com
-     * or a CloudFront domain. Local driver default: this API (http://localhost:PORT).
+     * Optional public address in front of stored files (e.g. a custom domain or CDN).
+     * Defaults: Supabase → the bucket's public URL; local → this API (http://localhost:PORT).
      */
     MEDIA_PUBLIC_BASE_URL: z.url({ protocol: /^https?$/ }).optional(),
-    AWS_REGION: z.string().optional(),
-    S3_BUCKET: z.string().optional(),
+    /** Supabase project URL, e.g. https://abcdefgh.supabase.co */
+    SUPABASE_URL: z.url({ protocol: /^https$/ }).optional(),
+    /** Server-side secret key (sb_secret_… or the legacy service_role key). Never sent to browsers. */
+    SUPABASE_SECRET_KEY: z.string().min(20).optional(),
+    SUPABASE_STORAGE_BUCKET: z.string().regex(/^[a-z0-9][a-z0-9._-]{1,62}$/, "must be a valid bucket name").default("itqaan-media"),
   })
   .superRefine((env, ctx) => {
-    if (env.STORAGE_DRIVER === "s3") {
-      for (const key of ["AWS_REGION", "S3_BUCKET", "MEDIA_PUBLIC_BASE_URL"] as const) {
-        if (!env[key]) ctx.addIssue({ code: "custom", path: [key], message: "is required when STORAGE_DRIVER=s3" });
+    if (env.STORAGE_DRIVER === "supabase") {
+      for (const key of ["SUPABASE_URL", "SUPABASE_SECRET_KEY"] as const) {
+        if (!env[key]) ctx.addIssue({ code: "custom", path: [key], message: "is required when STORAGE_DRIVER=supabase" });
       }
     }
     if (env.NODE_ENV !== "production") return;
-    if (env.STORAGE_DRIVER !== "s3") {
-      ctx.addIssue({ code: "custom", path: ["STORAGE_DRIVER"], message: "must be s3 in production (local disk is for development)" });
+    if (env.STORAGE_DRIVER !== "supabase") {
+      ctx.addIssue({ code: "custom", path: ["STORAGE_DRIVER"], message: "must be supabase in production (local disk is for development)" });
     }
     if (!env.DATABASE_URL) {
       ctx.addIssue({ code: "custom", path: ["DATABASE_URL"], message: "is required in production" });

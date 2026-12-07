@@ -31,6 +31,23 @@ export const updatePreferencesSchema = z.object({
   themePreference: z.enum(THEME_PREFERENCES),
 });
 
+/** PATCH /api/auth/me/account — name and/or email (current password required). */
+export const updateAccountSchema = z
+  .object({
+    name: z.string().trim().min(1, "Enter your name").max(120).optional(),
+    email: emailSchema.optional(),
+    currentPassword: z.string().min(1, "Enter your current password").max(128),
+  })
+  .refine((data) => data.name !== undefined || data.email !== undefined, {
+    message: "Change your name or email",
+  });
+
+/** PATCH /api/auth/me/password */
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Enter your current password").max(128),
+  newPassword: passwordSchema,
+});
+
 /** The signed-in staff member, as returned by the API (never includes secrets). */
 export type AuthUser = {
   id: string;

@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { Inter, Poppins } from "next/font/google";
 
 import "./globals.css";
+import { BrandProvider } from "@/components/brand/BrandProvider";
 import ThemeScript from "@/components/theme/ThemeScript";
+import { brandCss, getBrandSettings } from "@/lib/brand-settings";
+import { siteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const inter = Inter({
@@ -17,6 +20,8 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
+  // Makes relative links in search-engine and social previews absolute.
+  metadataBase: new URL(siteUrl()),
   title: "Itqaan | Technology Solutions",
   description:
     "ITQAAN Technology Solutions designs, develops and supports software, websites, ICT and cloud services for organizations in Somalia and the region.",
@@ -24,10 +29,12 @@ export const metadata: Metadata = {
 
 /**
  * Root layout shared by the public website (app/(site)) and the admin
- * dashboard (app/admin): document shell, fonts and the theme script only.
+ * dashboard (app/admin): document shell, fonts, the theme script and the
+ * saved brand identity (colours as CSS variables, logos for BrandLogo).
  * Each area adds its own chrome in its own layout.
  */
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const brand = await getBrandSettings();
   return (
     <html
       lang="en"
@@ -37,8 +44,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <ThemeScript />
+        <style id="brand-colors">{brandCss(brand)}</style>
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
+        <BrandProvider value={{ logo: brand.logo, logoDark: brand.logoDark }}>{children}</BrandProvider>
+      </body>
     </html>
   );
 }

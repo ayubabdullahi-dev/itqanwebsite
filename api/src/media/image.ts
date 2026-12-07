@@ -1,6 +1,6 @@
 import sharp from "sharp";
 
-import { MEDIA_MAX_DIMENSION, MEDIA_RULES, type MediaPurposeValue } from "@itqaan/shared";
+import { MEDIA_RULES, type MediaPurposeValue } from "@itqaan/shared";
 
 import { HttpError } from "../lib/http-error.js";
 
@@ -23,7 +23,7 @@ const MAX_INPUT_PIXELS = 60_000_000;
  *   types are ignored. SVG and anything not on the purpose's list is refused.
  * - Re-encoding drops all metadata (camera details, GPS location) and anything
  *   hidden in the file, applies the photo's rotation, and scales very large
- *   images down to MEDIA_MAX_DIMENSION on the longest side.
+ *   images down to the purpose's maximum (MEDIA_RULES) on the longest side.
  * - AVIF is stored as WebP, which every browser and Next.js can serve quickly.
  */
 export async function processImage(input: Buffer, purpose: MediaPurposeValue): Promise<ProcessedImage> {
@@ -47,7 +47,7 @@ export async function processImage(input: Buffer, purpose: MediaPurposeValue): P
   try {
     const base = sharp(input, { limitInputPixels: MAX_INPUT_PIXELS, failOn: "error" })
       .rotate()
-      .resize({ width: MEDIA_MAX_DIMENSION, height: MEDIA_MAX_DIMENSION, fit: "inside", withoutEnlargement: true });
+      .resize({ width: rules.maxDimension, height: rules.maxDimension, fit: "inside", withoutEnlargement: true });
 
     const encoded =
       kind === "jpeg"

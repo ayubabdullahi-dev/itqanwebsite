@@ -3,12 +3,13 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import SkyBackdrop from "@/components/blog/SkyBackdrop";
-import AppMockup from "@/components/products/AppMockup";
+import ProductVisual from "@/components/products/ProductVisual";
 import CtaBand from "@/components/services/CtaBand";
 import RevealOnScroll from "@/components/services/RevealOnScroll";
 import SampleBadge from "@/components/products/SampleBadge";
 import { cn } from "@/lib/utils";
-import { PRODUCTS } from "@/lib/products";
+import { ProductIcon } from "@/lib/product-icons";
+import { getProducts } from "@/lib/products";
 
 export const metadata: Metadata = {
   title: "Products | Itqaan",
@@ -17,7 +18,8 @@ export const metadata: Metadata = {
 
 const LIME_INK = "text-secondary-ink";
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  const products = await getProducts();
   return (
     <main className="overflow-x-clip bg-background">
       <RevealOnScroll>
@@ -35,11 +37,16 @@ export default function ProductsPage() {
           </p>
         </section>
 
+        {products.length === 0 && (
+          <p className="mx-auto max-w-xl px-5 pb-16 text-center text-foreground/70">
+            Our products will be listed here soon. In the meantime, <Link href="/contact" className="font-semibold text-primary hover:underline">tell us what you need</Link>.
+          </p>
+        )}
+
         {/* Alternating product rows */}
         <div className="mx-auto max-w-6xl space-y-20 px-5 pb-8 pt-8 sm:space-y-28 sm:px-8 sm:pt-12">
-          {PRODUCTS.map((product, i) => {
-            const Icon = product.icon;
-            const flip = i % 2 === 1;
+          {products.map((product, i) => {
+                        const flip = i % 2 === 1;
             return (
               <article
                 key={product.slug}
@@ -51,16 +58,16 @@ export default function ProductsPage() {
                     className="pointer-events-none absolute inset-[-8%] -z-10 rounded-[3rem] opacity-25 blur-3xl"
                     style={{ background: `radial-gradient(closest-side, ${product.accent}, transparent)` }}
                   />
-                  <AppMockup product={product} />
+                  <ProductVisual product={product} />
                 </div>
 
                 <div data-reveal className={flip ? "lg:order-1" : undefined}>
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold text-white"
-                      style={{ backgroundColor: product.accent }}
+                      className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold"
+                      style={{ backgroundColor: product.accent, color: product.accentForeground }}
                     >
-                      <Icon aria-hidden className="size-3.5" />
+                      <ProductIcon name={product.icon} aria-hidden className="size-3.5" />
                       {product.category}
                     </span>
                     {product.sample && <SampleBadge />}

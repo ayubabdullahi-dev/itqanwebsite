@@ -8,13 +8,19 @@ export type MediaPurposeValue = (typeof MEDIA_PURPOSES)[number];
  * real format is checked from the image data, never from the name or the
  * browser-reported type. SVG is refused (it can contain scripts; decision D11).
  */
-export const MEDIA_RULES = {
-  CONTENT: { formats: ["jpeg", "png", "webp", "avif"], maxBytes: 10 * 1024 * 1024, label: "JPEG, PNG, WebP or AVIF, up to 10 MB" },
-  LOGO: { formats: ["png", "webp"], maxBytes: 1024 * 1024, label: "PNG or WebP, up to 1 MB" },
-} as const satisfies Record<MediaPurposeValue, { formats: readonly string[]; maxBytes: number; label: string }>;
-
-/** Longest side after processing; larger images are scaled down. */
+/** Longest side after processing for content images; larger images are scaled down. */
 export const MEDIA_MAX_DIMENSION = 2560;
+
+export const MEDIA_RULES = {
+  CONTENT: {
+    formats: ["jpeg", "png", "webp", "avif"],
+    maxBytes: 10 * 1024 * 1024,
+    maxDimension: MEDIA_MAX_DIMENSION,
+    label: "JPEG, PNG, WebP or AVIF, up to 10 MB",
+  },
+  // Logos are shown small (header, footer), so they are kept to 1200 px.
+  LOGO: { formats: ["png", "webp"], maxBytes: 1024 * 1024, maxDimension: 1200, label: "PNG or WebP, up to 1 MB" },
+} as const satisfies Record<MediaPurposeValue, { formats: readonly string[]; maxBytes: number; maxDimension: number; label: string }>;
 
 export const altTextSchema = z.string().trim().max(300, "Keep alt text under 300 characters");
 

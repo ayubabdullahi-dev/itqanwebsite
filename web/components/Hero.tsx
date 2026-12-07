@@ -34,8 +34,8 @@ import { Button } from "@/components/ui/button";
 import { useSiteDarkMode } from "@/components/theme/useSiteDarkMode";
 import { cn } from "@/lib/utils";
 import collaboration from "@/public/images/hero/collaboration.jpg";
-import teamPhoto from "@/public/images/about/team.jpg";
-import digitalTransformation from "@/public/images/blog/digital-transformation.jpg";
+import cyberSecurity from "@/public/images/hero/cyber-security.jpg";
+import digitalTransformation from "@/public/images/hero/digital-transformation.jpg";
 import type { HeroWeather, WeatherCondition } from "@/app/api/weather/route";
 
 /* ---------- Edit hero content here ---------- */
@@ -47,17 +47,17 @@ const SECONDARY_CTA = { label: "Let's Talk", href: "/contact" };
 const SHOWCASE_SLIDES = [
   {
     src: collaboration,
-    alt: "Technology professionals collaborating around a computer",
-  },
-  {
-    src: teamPhoto,
-    alt: "Colleagues celebrating a successful project together",
+    alt: "ITQAAN engineers collaborating on software at a laptop",
   },
   {
     src: digitalTransformation,
-    alt: "Colleagues discussing a digital project around a laptop",
+    alt: "Digital transformation and modern technology in the workplace",
   },
-];
+  {
+    src: cyberSecurity,
+    alt: "Secure infrastructure and cybersecurity operations",
+  },
+] as const;
 /* -------------------------------------------- */
 
 // The hero paints its own sky (day, dawn, night) in every site theme, so its
@@ -382,23 +382,17 @@ function AtmosphereSwitch({
 /* ================= Showcase photo ================= */
 
 function ShowcasePhoto() {
-  const [activeSlide, setActiveSlide] = useState(0);
+  const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const slideCount = SHOWCASE_SLIDES.length;
 
   useEffect(() => {
-    if (paused) return;
-
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      const interval = window.setInterval(() => {
-        setActiveSlide((current) => (current + 1) % SHOWCASE_SLIDES.length);
-      }, 6000);
-
-      return () => window.clearInterval(interval);
-    });
-
-    return () => media.revert();
-  }, [paused]);
+    if (paused || slideCount < 2) return;
+    const id = window.setInterval(() => {
+      setActive((i) => (i + 1) % slideCount);
+    }, 5500);
+    return () => window.clearInterval(id);
+  }, [paused, slideCount]);
 
   return (
     <div
@@ -410,84 +404,67 @@ function ShowcasePhoto() {
     >
       <div
         data-hero-photo
-        className="relative origin-top rounded-[1.75rem] bg-white/55 p-2 dark:bg-card/60 dark:ring-white/10 shadow-[0_40px_80px_-30px_color-mix(in_oklab,var(--ink)_45%,transparent)] ring-1 ring-white/80 backdrop-blur-sm will-change-transform motion-safe:[transform:rotateX(14deg)_scale(0.9)_translateY(-2%)] sm:p-2.5"
+        className="relative origin-top rounded-[1.75rem] bg-white/55 p-2 shadow-[0_40px_80px_-30px_color-mix(in_oklab,var(--ink)_45%,transparent)] ring-1 ring-white/80 backdrop-blur-sm will-change-transform motion-safe:[transform:rotateX(14deg)_scale(0.9)_translateY(-2%)] sm:p-2.5 dark:bg-card/60 dark:ring-white/10"
       >
         <div
-          role="region"
-          aria-roledescription="carousel"
-          aria-label="ITQAAN team and technology showcase"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={(event) => {
-            if (!event.currentTarget.contains(document.activeElement)) {
-              setPaused(false);
-            }
-          }}
-          onFocusCapture={() => setPaused(true)}
-          onBlurCapture={(event) => {
-            const nextTarget = event.relatedTarget;
-            if (
-              !(nextTarget instanceof Node) ||
-              !event.currentTarget.contains(nextTarget)
-            ) {
-              setPaused(false);
-            }
-          }}
           className="relative overflow-hidden rounded-[1.35rem]"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocusCapture={() => setPaused(true)}
+          onBlurCapture={() => setPaused(false)}
         >
           <div className="relative aspect-[4/3] w-full sm:aspect-[16/8.5]">
-            {SHOWCASE_SLIDES.map((slide, index) => (
+            {SHOWCASE_SLIDES.map((slide, i) => (
               <Image
-                key={slide.alt}
+                key={slide.src.src}
                 src={slide.src}
-                alt={activeSlide === index ? slide.alt : ""}
-                aria-hidden={activeSlide !== index}
-                fill
-                priority={index === 0}
+                alt={slide.alt}
                 placeholder="blur"
+                fill
                 sizes="(min-width: 1280px) 1152px, 100vw"
                 className={cn(
-                  "object-cover object-[50%_40%] transition-[opacity,transform] duration-1000 ease-in-out motion-reduce:transition-none",
-                  activeSlide === index
-                    ? "scale-100 opacity-100"
-                    : "scale-[1.035] opacity-0"
+                  "object-cover object-center transition-opacity duration-700 ease-out motion-reduce:transition-none",
+                  i === active ? "opacity-100" : "opacity-0"
                 )}
+                priority={i === 0}
               />
             ))}
           </div>
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-1/2 bg-linear-to-t from-ink/55 to-transparent sm:block"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-ink/60 via-ink/25 to-transparent"
           />
+
           <div
-            role="group"
-            aria-label="Choose a showcase image"
-            className="absolute inset-x-0 bottom-2.5 flex justify-center"
+            data-hero-dots
+            className="absolute inset-x-0 bottom-0 flex justify-center pb-4 pt-10 sm:pb-5"
+            role="tablist"
+            aria-label="Showcase images"
           >
-            <div className="flex items-center gap-1.5 rounded-full border border-white/35 bg-[#0e1b3d]/25 px-2.5 py-2 shadow-lg backdrop-blur-md">
-              {SHOWCASE_SLIDES.map((slide, index) => (
-                <button
-                  key={slide.alt}
-                  type="button"
-                  aria-label={`Show image ${index + 1} of ${SHOWCASE_SLIDES.length}`}
-                  aria-pressed={activeSlide === index}
-                  onClick={() => setActiveSlide(index)}
-                  className="group flex size-5 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e1b3d]/40"
-                >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "h-2 rounded-full transition-all duration-300",
-                      activeSlide === index
-                        ? "w-5 bg-secondary shadow-[0_0_10px_rgba(169,207,56,0.55)]"
-                        : "w-2 bg-white/75 group-hover:bg-white"
-                    )}
-                  />
-                </button>
-              ))}
-            </div>
+            <ul className="inline-flex items-center gap-2 rounded-full bg-ink/25 px-3 py-2 ring-1 ring-white/20 backdrop-blur-md">
+              {SHOWCASE_SLIDES.map((slide, i) => {
+                const selected = i === active;
+                return (
+                  <li key={slide.src.src}>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      aria-label={`Show image ${i + 1} of ${slideCount}`}
+                      onClick={() => setActive(i)}
+                      className={cn(
+                        "block rounded-full transition-all duration-500 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+                        selected
+                          ? "h-2.5 w-9 bg-primary shadow-[0_0_14px_color-mix(in_oklab,var(--color-primary)_55%,transparent)]"
+                          : "size-2.5 bg-white/55 hover:bg-white/85"
+                      )}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </div>
-
       </div>
     </div>
   );
@@ -907,16 +884,9 @@ function useHeroMotion(rootRef: React.RefObject<HTMLElement | null>) {
             "-=0.85"
           )
           .fromTo(
-            q("[data-chip]"),
-            { y: 16, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.9,
-              stagger: 0.08,
-              ease: "power3.out",
-              ...done,
-            },
+            q("[data-hero-dots]"),
+            { y: 14, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.85, ease: "power3.out", ...done },
             "-=1"
           );
       }

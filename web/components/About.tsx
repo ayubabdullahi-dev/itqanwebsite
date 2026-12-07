@@ -83,14 +83,14 @@ export default function About() {
             About ITQAAN
           </p>
 
-          <h1
+          <h2
             id="about-heading"
             data-about-reveal
             className="mt-5 text-balance text-[2.65rem] font-semibold leading-[1.06] tracking-[-0.045em] sm:text-6xl lg:text-[4.15rem]"
           >
             Technology built around{" "}
             <span className="text-secondary">people and purpose.</span>
-          </h1>
+          </h2>
 
           <p
             data-about-reveal

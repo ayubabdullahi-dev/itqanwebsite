@@ -50,10 +50,9 @@ describe("loadEnv", () => {
       DATABASE_URL: "postgresql://user:pass@ep-example.neon.tech/itqaan?sslmode=require",
       CORS_ORIGINS: "https://itqanict.com",
       TRUST_PROXY: "1",
-      STORAGE_DRIVER: "s3",
-      AWS_REGION: "eu-central-1",
-      S3_BUCKET: "itqaan-media",
-      MEDIA_PUBLIC_BASE_URL: "https://itqaan-media.s3.eu-central-1.amazonaws.com",
+      STORAGE_DRIVER: "supabase",
+      SUPABASE_URL: "https://abcdefgh.supabase.co",
+      SUPABASE_SECRET_KEY: "sb_secret_" + "k".repeat(30),
     });
     expect(env.TRUST_PROXY).toBe(1);
   });
@@ -66,11 +65,15 @@ describe("loadEnv", () => {
     expect(env.REFRESH_TOKEN_TTL_DAYS).toBe(30);
   });
 
-  it("requires S3 in production and its settings whenever S3 is chosen", () => {
+  it("requires Supabase storage in production and its settings whenever it is chosen", () => {
     expect(() =>
       loadEnv({ ...SECRET, NODE_ENV: "production", DATABASE_URL: "postgresql://u:p@h/db", CORS_ORIGINS: "https://itqanict.com" })
-    ).toThrowError(/STORAGE_DRIVER: must be s3 in production/);
-    expect(() => loadEnv({ ...SECRET, STORAGE_DRIVER: "s3" })).toThrowError(/AWS_REGION[\s\S]*S3_BUCKET[\s\S]*MEDIA_PUBLIC_BASE_URL/);
+    ).toThrowError(/STORAGE_DRIVER: must be supabase in production/);
+    expect(() => loadEnv({ ...SECRET, STORAGE_DRIVER: "supabase" })).toThrowError(/SUPABASE_URL[\s\S]*SUPABASE_SECRET_KEY/);
+    expect(() =>
+      loadEnv({ ...SECRET, STORAGE_DRIVER: "supabase", SUPABASE_URL: "http://abcdefgh.supabase.co", SUPABASE_SECRET_KEY: "k".repeat(30) })
+    ).toThrowError(/SUPABASE_URL/);
+    expect(() => loadEnv({ ...SECRET, SUPABASE_STORAGE_BUCKET: "Bad Bucket!" })).toThrowError(/SUPABASE_STORAGE_BUCKET/);
     expect(loadEnv({ ...SECRET }).STORAGE_DRIVER).toBe("local");
   });
 });

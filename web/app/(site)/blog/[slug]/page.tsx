@@ -1,28 +1,41 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock } from "lucide-react";
 
-import { Author, BlogCta, CategoryPill, PostCard } from "@/components/blog/BlogParts";
+import { Author, BlogCta, CategoryPill, PostCard, PostCover } from "@/components/blog/BlogParts";
 import SkyBackdrop from "@/components/blog/SkyBackdrop";
 import RevealOnScroll from "@/components/services/RevealOnScroll";
 import ArticleBody from "@/components/ArticleBody";
-import { POSTS, getPost, readingTime, sortedPosts } from "@/lib/blog";
+import { getPost, getPosts } from "@/lib/blog";
 
 /** Every article is generated at build time from lib/blog.ts. */
-export function generateStaticParams() {
-  return POSTS.map((post) => ({ slug: post.slug }));
+/**
+ * Live posts are pre-rendered at build time; posts published later render on
+ * their first visit. Cache Components needs at least one entry, so an empty
+ * blog yields a placeholder that renders the 404 page.
+ */
+export async function generateStaticParams() {
+  const slugs = (await getPosts()).map((post) => ({ slug: post.slug }));
+  return slugs.length > 0 ? slugs : [{ slug: "__no-posts__" }];
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await getPost(slug);
   if (!post) return { title: "Article not found | Itqaan" };
-  return { title: `${post.title} | Itqaan`, description: post.excerpt };
+  return {
+    title: post.seoTitle || `${post.title} | Itqaan`,
+    description: post.seoDescription || post.excerpt,
+    openGraph: {
+      type: "article",
+      publishedTime: post.date,
+      images: post.cover ? [{ url: post.cover.url, width: post.cover.width, height: post.cover.height, alt: post.cover.altText }] : undefined,
+    },
+  };
 }
 
 /**
@@ -39,12 +52,10 @@ export default function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {
 
 async function Article({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await getPost(slug);
   if (!post) notFound();
 
-  const more = sortedPosts()
-    .filter((p) => p.slug !== post.slug)
-    .slice(0, 3);
+  const more = (await getPosts()).filter((p) => p.slug !== post.slug).slice(0, 3);
 
   return (
     <main className="bg-background">
@@ -70,16 +81,14 @@ async function Article({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
               <Author post={post} />
               <span className="inline-flex items-center gap-1.5 text-sm text-foreground/60">
                 <Clock aria-hidden className="size-4" />
-                {readingTime(post)} min read
+                {post.readingMinutes} min read
               </span>
             </div>
           </div>
 
           <div className="relative mx-auto mt-10 max-w-5xl sm:mt-12">
-            <Image
-              src={post.cover}
-              alt={post.coverAlt}
-              placeholder="blur"
+            <PostCover
+              post={post}
               priority
               sizes="(min-width: 1024px) 1024px, 100vw"
               className="aspect-[16/9] w-full rounded-[2rem] object-cover shadow-[0_30px_70px_-35px_color-mix(in_oklab,var(--ink)_50%,transparent)]"
@@ -90,7 +99,7 @@ async function Article({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
 
         {/* Body: narrow column for comfortable reading */}
         <article className="mx-auto max-w-[42rem] px-5 pb-6 pt-8 text-[1.075rem] leading-[1.75] text-foreground/80 sm:px-0 sm:text-lg">
-          <ArticleBody blocks={post.body} />
+          <ArticleBody blocks={post.body} images={post.images} />
         </article>
 
         {more.length > 0 && (
