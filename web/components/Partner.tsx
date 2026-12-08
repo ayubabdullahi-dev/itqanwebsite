@@ -1,31 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import { motion, MotionConfig, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-type Partner = {
-  name: string;
-  detail?: string;
-};
+import type { PartnerCard } from "@/lib/partners";
+import { cn } from "@/lib/utils";
 
-const PARTNER_ROWS: Partner[][] = [
-  [
-    { name: "Studio One", detail: "Digital services" },
-    { name: "Cloud Systems", detail: "Infrastructure & hosting" },
-    { name: "Digital Works", detail: "Software solutions" },
-    { name: "Code Lab", detail: "Products & platforms" },
-  ],
-  [
-    { name: "Data Network", detail: "Insights & analytics" },
-    { name: "Bright Systems", detail: "Business technology" },
-    { name: "Tech Collective", detail: "Support & consultancy" },
-    { name: "Innovation Hub", detail: "Ideas into action" },
-  ],
-];
-
-export default function Partner() {
+export default function Partner({ rows }: { rows: PartnerCard[][] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
 
@@ -84,12 +68,10 @@ export default function Partner() {
             <span className="text-secondary">Partner</span>{" "}
             <span className="text-foreground/55">brands</span>
           </motion.h2>
-          <p className="mt-2 text-center text-base text-foreground/55">
-            Sample names for design preview.
-          </p>
+          <p className="mt-2 text-center text-base text-foreground/55">Organizations we work with.</p>
 
           <div className="relative mt-8 space-y-4 py-2 before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(ellipse_at_center,color-mix(in_oklab,var(--secondary)_20%,transparent),transparent_68%)]">
-            {PARTNER_ROWS.map((partners, rowIndex) => {
+            {rows.map((partners, rowIndex) => {
               const isStatic = reduceMotion;
               const copies = isStatic ? [0] : [0, 1];
 
@@ -97,39 +79,18 @@ export default function Partner() {
                 <div key={rowIndex} className="overflow-hidden">
                   <div
                     data-partner-track
-                    className={
-                      isStatic
-                        ? "flex w-full flex-wrap justify-center gap-4"
-                        : "flex w-max"
-                    }
+                    className={isStatic ? "flex w-full flex-wrap justify-center gap-4" : "flex w-max"}
                   >
                     {copies.map((copy) => (
                       <ul
                         key={copy}
                         aria-label={copy === 0 ? `Our partners, row ${rowIndex + 1}` : undefined}
                         aria-hidden={copy === 1}
-                        className={
-                          isStatic
-                            ? "flex flex-wrap justify-center gap-4"
-                            : "flex shrink-0 gap-4 pr-4"
-                        }
+                        className={isStatic ? "flex flex-wrap justify-center gap-4" : "flex shrink-0 gap-4 pr-4"}
                       >
-                        {partners.map(({ name, detail }) => (
-                          <li
-                            key={name}
-                            data-partner-card
-                            className="flex h-[104px] w-[min(72vw,280px)] shrink-0 items-center justify-center rounded-2xl border border-foreground/[0.06] bg-surface-subtle px-5 text-center shadow-[0_8px_24px_-20px_color-mix(in_oklab,var(--ink)_32%,transparent)] sm:w-[280px]"
-                          >
-                            <span className="text-foreground/55">
-                              <span className="block text-lg font-bold leading-tight tracking-tight sm:text-xl">
-                                {name}
-                              </span>
-                              {detail && (
-                                <span className="mt-1 block text-xs font-medium leading-tight sm:text-sm">
-                                  {detail}
-                                </span>
-                              )}
-                            </span>
+                        {partners.map((partner) => (
+                          <li key={`${copy}-${partner.id}`} data-partner-card className="shrink-0">
+                            <PartnerCardView partner={partner} />
                           </li>
                         ))}
                       </ul>
@@ -142,5 +103,47 @@ export default function Partner() {
         </div>
       </section>
     </MotionConfig>
+  );
+}
+
+function PartnerCardView({ partner }: { partner: PartnerCard }) {
+  const { name, tagline, websiteUrl, logo, logoOptimize } = partner;
+  const inner = (
+    <div className="flex h-[104px] w-[min(72vw,280px)] shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border border-foreground/[0.06] bg-surface-subtle px-5 text-center shadow-[0_8px_24px_-20px_color-mix(in_oklab,var(--ink)_32%,transparent)] sm:w-[280px]">
+      {logo ? (
+        <>
+          <Image
+            src={logo.url}
+            alt={logo.altText || name}
+            width={logo.width}
+            height={logo.height}
+            unoptimized={!logoOptimize}
+            placeholder="blur"
+            blurDataURL={logo.blurDataUrl}
+            className="max-h-11 w-auto max-w-[12rem] object-contain"
+          />
+          {tagline ? <span className="text-xs font-medium leading-tight text-foreground/50 sm:text-sm">{tagline}</span> : null}
+        </>
+      ) : (
+        <span className="text-foreground/55">
+          <span className="block text-lg font-bold leading-tight tracking-tight sm:text-xl">{name}</span>
+          {tagline ? <span className="mt-1 block text-xs font-medium leading-tight sm:text-sm">{tagline}</span> : null}
+        </span>
+      )}
+    </div>
+  );
+
+  if (!websiteUrl) return inner;
+
+  return (
+    <a
+      href={websiteUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn("block rounded-2xl outline-none transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary", "hover:-translate-y-0.5 motion-reduce:transform-none")}
+    >
+      <span className="sr-only">{name}</span>
+      {inner}
+    </a>
   );
 }

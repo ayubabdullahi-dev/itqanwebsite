@@ -27,6 +27,8 @@ import { IMMUTABLE_CACHE, LocalStorage, createStorage, type MediaStorage } from 
 import { errorHandler, notFound } from "./middleware/error-handler.js";
 import { originGuard } from "./middleware/origin.js";
 import { adminOverviewRouter } from "./admin/overview.routes.js";
+import { adminPartnersRouter, publicPartnersRouter } from "./partners/partners.routes.js";
+import { PartnerService } from "./partners/partners.service.js";
 import { healthRouter } from "./routes/health.js";
 
 /** api/package.json version (same relative path from src/ and dist/). */
@@ -105,13 +107,20 @@ export function createApp({ env, logger, db, storage = createStorage(env) }: App
     const modules = new SubProductService(db, logger);
     app.use("/api/admin/products", adminProductsRouter({ products, db, env }));
     app.use("/api/admin/sub-products", adminSubProductsRouter({ modules, db, env }));
+    const partners = new PartnerService(db, logger);
+    app.use("/api/partners", publicPartnersRouter({ partners }));
+    app.use("/api/admin/partners", adminPartnersRouter({ partners, db, env }));
     const blog = new BlogService(db, logger);
     app.use("/api/blog", publicBlogRouter({ blog }));
     app.use("/api/admin/blog-categories", adminBlogCategoriesRouter({ blog, db, env }));
     app.use("/api/admin/blog-posts", adminBlogPostsRouter({ blog, db, env }));
     app.use(
       "/api/admin/media",
-      mediaRouter({ service: new MediaService(db, storage, logger, [brand.usageCheck, products.usageCheck, modules.usageCheck, blog.usageCheck]), db, env })
+      mediaRouter({
+        service: new MediaService(db, storage, logger, [brand.usageCheck, products.usageCheck, modules.usageCheck, blog.usageCheck, partners.usageCheck]),
+        db,
+        env,
+      })
     );
     app.use("/api/admin/overview", adminOverviewRouter({ db, env }));
   } else {
@@ -119,6 +128,7 @@ export function createApp({ env, logger, db, storage = createStorage(env) }: App
     app.get("/api/brand", (_req, res) => void res.json(defaultBrandSettings()));
     app.get("/api/products", (_req, res) => void res.json({ items: [] }));
     app.get("/api/blog/posts", (_req, res) => void res.json({ items: [], nextScheduledAt: null }));
+    app.get("/api/partners", (_req, res) => void res.json({ items: [] }));
     app.use(["/api/auth", "/api/admin"], () => {
       throw new HttpError(503, "database_not_configured", "This is unavailable: the database is not configured");
     });

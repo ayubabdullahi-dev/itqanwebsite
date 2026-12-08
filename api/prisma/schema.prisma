@@ -121,6 +121,7 @@ model Media {
   subProductCovers SubProduct[]      @relation("SubProductCover")
   subProductImages SubProductImage[]
   blogCovers       BlogPost[]        @relation("BlogCover")
+  partnerLogos     Partner[]         @relation("PartnerLogo")
 
   @@index([createdAt])
   @@index([purpose])
@@ -313,4 +314,23 @@ model BlogPost {
   @@index([status, publishedAt])
   @@index([categoryId])
   @@map("blog_posts")
+}
+
+/// Partner logos on the homepage marquee (two scrolling rows).
+model Partner {
+  id          String   @id @default(cuid())
+  name        String   @db.VarChar(80)
+  tagline     String   @default("") @db.VarChar(120)
+  websiteUrl  String?  @db.VarChar(300)
+  logoId      String?
+  logo        Media?   @relation("PartnerLogo", fields: [logoId], references: [id], onDelete: SetNull)
+  /// 1 = top track, 2 = bottom track on the homepage.
+  row         Int      @default(1)
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, row, sortOrder])
+  @@map("partners")
 }
