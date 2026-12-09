@@ -7,6 +7,7 @@ import { Check, ImagePlus, LoaderCircle, X } from "lucide-react";
 import { MEDIA_RULES, type BrandLogoImage } from "@itqaan/shared";
 
 import { uploadMediaAction } from "@/app/admin/(dashboard)/media/actions";
+import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 const ACCEPT = "image/png,image/webp";
@@ -49,7 +50,7 @@ export default function LogoField({
       const form = new FormData();
       form.set("file", file);
       form.set("purpose", "LOGO");
-      form.set("altText", "ITQAAN Technology Solutions logo");
+      form.set("altText", `${BRAND.fullName} logo`);
       const result = await uploadMediaAction(form);
       if (!result.ok) return setError(result.error);
       const logo = { id: result.data.id, url: result.data.url, width: result.data.width, height: result.data.height, altText: result.data.altText };
